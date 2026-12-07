@@ -1399,6 +1399,9 @@ const FLEX_GROUP = { "Épargne": "epargne", "Investissement": "epargne", "Sortie
 const FUEL_RE = /essence|carburant|gasoil|gazole|diesel|recharge|p[ée]age/i;
 const TRANSIT_RE = /transport|navigo|\bpass\b|\bbus\b|m[ée]tro|\btram|sncf|\btrain\b|\bter\b|\bratp\b|\btcl\b|\brtm\b|tisséo|tbm/i;
 const r10 = n => Math.max(0, Math.floor(n / 10) * 10);
+// rent, home loan, building charges… already in the recurring expenses?
+const HOUSING_RE = /loyer|logement|immobili|\bimmo\b|hypoth|copropri|\bcharges\b|habitat(?!ion)/i;
+const hasHousing = () => recurring.some(r => recActive(r) && HOUSING_RE.test(r.name || "") && parse(r.amount) > 0);
 function householdShare(a) { return a.home === "couple" || a.home === "family" ? (SHARES[a.share] || 0.5) : 1; }
 function buildTailored(income, a) {
   const goal = GOALS.find(g => g.id === a.need) || GOALS[0];
@@ -1406,7 +1409,11 @@ function buildTailored(income, a) {
   const recSum = fixed.reduce((x, e) => x + e.amount, 0);
   const exc = EXC.filter(x => a.exc && a.exc[x.k] != null).map(x => ({ id: uid(), name: x.k, group: x.group, bank: lastBankFor(x.k), amount: parse(a.exc[x.k]) }));
   const excSum = exc.reduce((x, e) => x + e.amount, 0);
-  let rest = Math.max(0, income - recSum - excSum);
+  // housing asked in the questionnaire when no recurring expense looks like rent
+  const askHome = !hasHousing();
+  const housing = askHome && !a.noHousing ? parse(a.housing) : 0;
+  const house = housing > 0 ? { id: uid(), name: "Logement", group: "fixe", bank: lastBankFor("Logement"), amount: housing } : null;
+  let rest = Math.max(0, income - recSum - excSum - housing);
   let proj = null;
   if (goal.id === "projet" && a.project && a.project.name) {
     const m = Math.min(projectMonthly(a.project), r10(rest * 0.5));
@@ -1438,15 +1445,36 @@ function buildTailored(income, a) {
     cardFood = Math.min(card, Math.floor(c.amount * 0.7)); c.amount = r10(c.amount - cardFood);
     cardOut = Math.min(card - cardFood, o.amount); o.amount = r10(o.amount - cardOut);
   }
-  // 2. a tight month: needs are scaled down to fit in 90 % of what's left
+  // 2. always keep a small cushion for the unexpected (5 % of the pay, at least 30 €, when possible)
+  const impMin = Math.min(rest, Math.max(30, r10(income * 0.05)));
+  // a tight month: needs must fit in 90 % of what's left, leaving the cushion.
+  // Outings are cut first (down to a floor), essentials (food, daily life, kids, transport) only as a last resort.
+  const cap = Math.max(0, Math.min(rest * 0.9, rest - impMin));
   let needSum = needs.reduce((x, n) => x + n.amount, 0);
-  const tight = needSum > rest * 0.9;
-  if (tight) { const k = rest * 0.9 / (needSum || 1); needs.forEach(n => { n.amount = r10(n.amount * k); }); needSum = needs.reduce((x, n) => x + n.amount, 0); }
+  const tight = needSum > cap;
+  let cutEssentials = false;
+  if (tight) {
+    const outN = needs.find(n => n.name === "Sorties & restaurants");
+    const floor = Math.min(outN.amount, r10(Math.max(30, outN.amount * 0.25)));
+    outN.amount = Math.max(floor, r10(outN.amount - (needSum - cap)));
+    needSum = needs.reduce((x, n) => x + n.amount, 0);
+    if (needSum > cap) {
+      cutEssentials = true;
+      const ess = needs.filter(n => n !== outN), essSum = ess.reduce((x, n) => x + n.amount, 0), k = Math.max(0, cap - outN.amount) / (essSum || 1);
+      ess.forEach(n => { n.amount = r10(n.amount * k); });
+      if (needs.reduce((x, n) => x + n.amount, 0) > cap) outN.amount = r10(Math.max(0, cap - ess.reduce((x, n) => x + n.amount, 0)));
+    }
+    needSum = needs.reduce((x, n) => x + n.amount, 0);
+  }
   let left = Math.max(0, rest - needSum);
   // 3. what's left is split according to the goal
   const W = Object.assign({}, SPLIT[goal.id]);
-  if (proj) W["Projet"] = 0;
+  // a "Projet" envelope only exists when a project was entered: otherwise its share goes to savings
+  if (!proj) W["Épargne"] += W["Projet"];
+  W["Projet"] = 0;
   W["Sorties & restaurants"] *= rf; W["Shopping"] *= rf;
+  // a tight month: nothing more for outings and shopping, what's left protects the month
+  if (tight) { W["Sorties & restaurants"] = 0; W["Shopping"] = 0; }
   // investing: nothing if the person doesn't invest, a real share if they do
   const supports = INVEST.filter(x => (a.invest || []).includes(x.id));
   const invests = goal.id === "investir" || supports.length > 0;
@@ -1456,7 +1484,11 @@ function buildTailored(income, a) {
   const flex = {};
   Object.keys(W).forEach(k => { flex[k] = r10(left * W[k] / wsum); });
   // tiny envelopes are not worth it: anything under 20 € goes to savings
-  Object.keys(flex).forEach(k => { if (k !== "Épargne" && k !== "Sorties & restaurants" && flex[k] < 20) { flex["Épargne"] += flex[k]; flex[k] = 0; } });
+  Object.keys(flex).forEach(k => { if (k !== "Épargne" && k !== "Sorties & restaurants" && k !== "Imprévus" && flex[k] < 20) { flex["Épargne"] += flex[k]; flex[k] = 0; } });
+  // the unexpected cushion never disappears: topped up from savings, then shopping
+  let miss = impMin - flex["Imprévus"];
+  for (const k of ["Épargne", "Investissement", "Shopping", "Sorties & restaurants"]) { if (miss <= 0) break; const t = Math.min(flex[k] || 0, miss); flex[k] -= t; flex["Imprévus"] += t; miss -= t; }
+  if (miss > 0) flex["Imprévus"] += miss;
   // 4. envelopes
   const out = needs.find(n => n.name === "Sorties & restaurants");
   out.amount += flex["Sorties & restaurants"]; delete flex["Sorties & restaurants"];
@@ -1464,11 +1496,11 @@ function buildTailored(income, a) {
   Object.keys(flex).forEach(k => { if (flex[k] > 0) gen.push({ name: k, group: FLEX_GROUP[k], amount: flex[k] }); });
   const used = gen.reduce((x, e) => x + e.amount, 0);
   const prioName = goal.prio;
-  const prio = gen.find(e => e.name === prioName) || gen.find(e => e.group === "epargne") || gen[0];
+  const prio = (tight ? gen.find(e => e.name === "Imprévus") : null) || gen.find(e => e.name === prioName) || gen.find(e => e.group === "epargne") || gen[0];
   if (prio) prio.amount = Math.round((prio.amount + (rest - used)) * 100) / 100;
   const order = ["epargne", "fixe", "courant", "plaisir", "projets", "imprevu"];
   gen.sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group));
-  const envs = fixed.concat(exc, proj ? [proj] : [], gen.map(e => ({ id: uid(), name: e.name, group: e.group, bank: lastBankFor(e.name), amount: Math.max(0, e.amount) })));
+  const envs = fixed.concat(house ? [house] : [], exc, proj ? [proj] : [], gen.map(e => ({ id: uid(), name: e.name, group: e.group, bank: lastBankFor(e.name), amount: Math.max(0, e.amount) })));
   const saving = envs.filter(e => e.group === "epargne").reduce((x, e) => x + e.amount, 0);
   const amt = n => { const e = envs.find(x => x.name === n); return e ? e.amount : 0; };
   // 5. explanation, built from the answers
@@ -1478,6 +1510,8 @@ function buildTailored(income, a) {
     : (home === "couple" ? "En couple" : "En famille avec " + kids + (kids > 2 ? " enfants ou plus" : kids > 1 ? " enfants" : " enfant")) +
       (share === 1 ? ", en payant tout" : share === 0.5 ? ", à moitié-moitié" : share > 0.5 ? ", en payant la plus grande partie" : ", en payant une petite partie");
   parts.push(who + " : " + money(amt("Courses")) + " de courses" + (kids ? " et " + money(amt("Enfants")) + " pour les enfants" : "") + ".");
+  if (house) parts.push("Ton logement (" + money(housing) + " par mois) est compté dans tes charges fixes.");
+  else if (askHome && a.noHousing) parts.push("Pas de loyer à payer : cet argent peut aller à tes autres enveloppes.");
   if (card) parts.push("Ta carte restaurant (" + money(card) + " par mois) paye une partie des courses" + (cardOut ? " et des repas dehors" : "") + " : c'est déduit des enveloppes.");
   if (a.meals === "out") parts.push("Tu manges souvent dehors : les restaurants ont une vraie place.");
   if (a.meals === "cook") parts.push("Tu cuisines presque tout : plus de courses, moins de restaurants.");
@@ -1490,14 +1524,16 @@ function buildTailored(income, a) {
   else if (invested) parts.push(money(invested) + " pour tes investissements" + (invList ? " (" + invList + ")" : "") + ".");
   else if (invests) parts.push("La marge est trop juste ce mois-ci pour investir : ce qui reste va à l'épargne.");
   if (goal.id !== "investir") parts.push(goal.id === "epargne" ? "Tu veux mettre de côté : " + money(saving) + " vont à l'épargne (" + pctOf(saving, income) + " de ta paye)."
-    : goal.id === "plaisir" ? "Tu veux te faire plaisir : les sorties et le shopping ont plus de place, et " + money(saving) + " restent pour l'épargne."
+    : goal.id === "plaisir" ? (tight ? "Tu veux te faire plaisir, mais le mois est serré : " + money(amt("Sorties & restaurants")) + " pour les sorties et les restaurants." : "Tu veux te faire plaisir : les sorties et le shopping ont plus de place, et " + money(saving) + " restent pour l'épargne.")
     : goal.id === "projet" && proj ? "Pour « " + proj.name + " », " + money(proj.amount) + " sont mis de côté ce mois-ci."
     : "Une répartition équilibrée, avec " + money(saving) + " pour l'épargne (" + pctOf(saving, income) + " de ta paye).");
   if (excSum) parts.push(money(excSum) + " sont réservés pour " + exc.map(e => e.name.toLowerCase()).join(", ") + ".");
-  if (a.rhythm === "busy") parts.push("Ton mois est bien rempli : sorties et shopping sont augmentés de moitié.");
-  if (a.rhythm === "calm") parts.push("Ton mois est calme : sorties et shopping sont réduits, le reste va à l'épargne.");
-  if (tight) parts.push("Ta paye est serrée après tes dépenses fixes : les montants du quotidien ont été réduits, vérifie-les.");
-  return { envelopes: envs, recSum, excSum, saving, tight, over: recSum + excSum > income, why: parts.join(" ") };
+  if (a.rhythm === "busy" && !tight) parts.push("Ton mois est bien rempli : sorties et shopping sont augmentés de moitié.");
+  if (a.rhythm === "calm" && !tight) parts.push("Ton mois est calme : sorties et shopping sont réduits, le reste va à l'épargne.");
+  if (tight) parts.push(cutEssentials ? "Ta paye est très serrée après tes dépenses fixes : les sorties sont au minimum et les courses ont dû être réduites, vérifie-les."
+    : "Ta paye est serrée après tes dépenses fixes : les sorties ont été réduites en premier, les courses et le quotidien sont gardés.");
+  const imp = amt("Imprévus"); if (imp) parts.push(money(imp) + " restent de côté pour les imprévus.");
+  return { envelopes: envs, recSum, excSum, saving, tight, over: recSum + excSum + housing > income, why: parts.join(" ") };
 }
 const TEMPLATE = [
   ["Épargne", "epargne"], ["Investissement", "epargne"],
@@ -1939,7 +1975,7 @@ function lastQuiz() {
 }
 function wizSteps() {
   const a = wiz.a;
-  return ["need"].concat(a.need === "projet" ? ["project"] : [], a.need === "investir" ? [] : ["invest"], ["home"], a.home === "family" ? ["kids"] : [], a.home === "couple" || a.home === "family" ? ["share"] : [], ["meals", "tickets"], a.tickets === "yes" ? ["ticketsAmt"] : [], ["transport", "exc", "rhythm", "result"]);
+  return ["need"].concat(a.need === "projet" ? ["project"] : [], a.need === "investir" ? [] : ["invest"], ["home"], a.home === "family" ? ["kids"] : [], a.home === "couple" || a.home === "family" ? ["share"] : [], hasHousing() ? [] : ["housing"], ["meals", "tickets"], a.tickets === "yes" ? ["ticketsAmt"] : [], ["transport", "exc", "rhythm", "result"]);
 }
 function wizView() {
   const steps = wizSteps(), a = wiz.a;
@@ -1976,6 +2012,11 @@ function wizView() {
     body = q("Les dépenses du foyer, vous les partagez comment ?", "Courses, maison… Loucio ne compte que ta part.",
       opt("share", "half", "scale", "Moitié-moitié", "Chacun paye la moitié") + opt("share", "most", "card", "J'en paye la plus grande partie", "Environ 70 %") +
       opt("share", "less", "otherpays", "L'autre en paye la plus grande partie", "Environ 30 %") + opt("share", "all", "wallet", "Je paye tout", "Tout le foyer est sur mon budget"));
+  } else if (wiz.step === "housing") {
+    body = '<p class="wq">Combien paies-tu pour ton logement ?</p><p class="wsub">' + (a.home === "couple" || a.home === "family" ? "Ta part du loyer ou du crédit immobilier, charges comprises." : "Loyer ou crédit immobilier, charges comprises.") + ' Tu peux aussi l\'ajouter à tes dépenses récurrentes dans Réglages.</p>' +
+      '<div class="wfields"><div class="wfield"><label for="whAmt">Montant par mois</label><input id="whAmt" data-wiz="housing.amount" inputmode="decimal" value="' + esc(a.housing ? show(a.housing) : "") + '" placeholder="0 €"></div></div>' +
+      '<div class="wactions"><button type="button" class="btn primary" data-act="wiz-next" id="whNext"' + (parse(a.housing) > 0 ? '' : ' disabled') + '>Continuer</button></div>' +
+      '<div class="wopts">' + opt("noHousing", "1", "home", "Je n'ai pas de loyer", "Chez mes parents, ou déjà propriétaire sans crédit") + '</div>';
   } else if (wiz.step === "meals") {
     body = q("Pour manger, tu…", "Ça répartit le budget entre courses et restaurants.",
       opt("meals", "cook", "cooking", "Cuisines presque tout", "Peu de restaurants") + opt("meals", "mix", "sandwich", "Fais un peu des deux", "Quelques restos ou livraisons") + opt("meals", "out", "scooter", "Manges souvent dehors", "Restos, livraisons, cantine"));
@@ -3559,6 +3600,7 @@ mainEl.addEventListener("input", e => {
     if (grp === "project") { wiz.a.project = Object.assign({}, wiz.a.project, { [key]: key === "amount" || key === "saved" ? parse(t.value) : t.value }); const c = $("#wcalc"); const m = projectMonthly(wiz.a.project); if (c) c.innerHTML = m ? 'Il faut mettre de côté <b>' + money(m) + ' par mois</b> pour y arriver.' : 'Indique le montant et la date pour savoir combien mettre de côté chaque mois.'; }
     if (grp === "exc") wiz.a.exc[key] = parse(t.value);
     if (grp === "tickets") wiz.a.ticketsAmt = parse(t.value);
+    if (grp === "housing") { wiz.a.housing = parse(t.value); wiz.a.noHousing = false; const nb = $("#whNext"); if (nb) nb.disabled = !(wiz.a.housing > 0); }
     return;
   }
   if (t.id === "newIncome") { sizeInput(t); const sp = $("#nmSplit"); if (sp) sp.innerHTML = nmSplitHtml(parse(t.value)); return; }
@@ -3680,7 +3722,7 @@ mainEl.addEventListener("click", e => {
     const ni = $("#newIncome"); const income = ni ? parse(ni.value) : 0;
     newIncomeDraft = income;
     wiz = { step: "need", income, a: { need: "", project: {}, exc: {}, invest: [], rhythm: "",
-      home: "", kids: "", share: "", meals: "", tickets: "", ticketsAmt: 0, transport: "" } };
+      home: "", kids: "", share: "", housing: 0, noHousing: false, meals: "", tickets: "", ticketsAmt: 0, transport: "" } };
     render(); window.scrollTo(0, 0); return;
   }
   if (act === "wiz-back") { wizGo(-1); return; }
@@ -3690,7 +3732,7 @@ mainEl.addEventListener("click", e => {
   if (act === "wiz-pick") {
     // picking an answer moves on by itself, after a short beat so the choice is visible
     const f = b.dataset.field;
-    if (f === "excNone") wiz.a.exc = {}; else if (f === "invest") wiz.a.invest = []; else wiz.a[f] = f === "kids" ? Number(b.dataset.val) : b.dataset.val;
+    if (f === "excNone") wiz.a.exc = {}; else if (f === "noHousing") { wiz.a.noHousing = true; wiz.a.housing = 0; } else if (f === "invest") wiz.a.invest = []; else wiz.a[f] = f === "kids" ? Number(b.dataset.val) : b.dataset.val;
     mainEl.querySelectorAll('.wopts [data-act="wiz-pick"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     const step = wiz.step;
     setTimeout(() => { if (wiz && wiz.step === step) wizGo(1); }, 180);
