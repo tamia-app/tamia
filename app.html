@@ -1446,10 +1446,14 @@ function buildTailored(income, a) {
     cardOut = Math.min(card - cardFood, o.amount); o.amount = r10(o.amount - cardOut);
   }
   // 2. always keep a small cushion for the unexpected (5 % of the pay, at least 30 €, when possible)
-  const impMin = Math.min(rest, Math.max(30, r10(income * 0.05)));
+  let impMin = Math.min(rest, Math.max(30, r10(income * 0.05)));
   // a tight month: needs must fit in 90 % of what's left, leaving the cushion.
   // Outings are cut first (down to a floor), essentials (food, daily life, kids, transport) only as a last resort.
-  const cap = Math.max(0, Math.min(rest * 0.9, rest - impMin));
+  // savings always keep a place too: a share of the pay that depends on the goal, kept modest when money is short
+  const SAV_RATE = { epargne: .10, investir: .10, equilibre: .07, projet: .05, plaisir: .04 };
+  const savRoom = Math.max(0, rest - impMin);
+  let savMin = Math.min(savRoom, Math.max(Math.min(20, savRoom), Math.min(r10(income * (SAV_RATE[goal.id] || .05)), r10(savRoom * 0.2))));
+  let cap = Math.max(0, Math.min(rest * 0.9, rest - impMin - savMin));
   let needSum = needs.reduce((x, n) => x + n.amount, 0);
   const tight = needSum > cap;
   let cutEssentials = false;
@@ -1458,6 +1462,12 @@ function buildTailored(income, a) {
     const floor = Math.min(outN.amount, r10(Math.max(30, outN.amount * 0.25)));
     outN.amount = Math.max(floor, r10(outN.amount - (needSum - cap)));
     needSum = needs.reduce((x, n) => x + n.amount, 0);
+    // still too much: the cushions shrink to a symbolic amount (30 € unexpected, 20 € savings) before touching food
+    if (needSum > cap) {
+      impMin = Math.min(impMin, Math.max(Math.min(30, rest), r10(rest - needSum - Math.min(savMin, 20))));
+      savMin = Math.min(savMin, Math.max(Math.min(20, Math.max(0, rest - impMin)), r10(rest - impMin - needSum)));
+      cap = Math.max(0, Math.min(rest * 0.9, rest - impMin - savMin));
+    }
     if (needSum > cap) {
       cutEssentials = true;
       const ess = needs.filter(n => n !== outN), essSum = ess.reduce((x, n) => x + n.amount, 0), k = Math.max(0, cap - outN.amount) / (essSum || 1);
@@ -1489,6 +1499,10 @@ function buildTailored(income, a) {
   let miss = impMin - flex["Imprévus"];
   for (const k of ["Épargne", "Investissement", "Shopping", "Sorties & restaurants"]) { if (miss <= 0) break; const t = Math.min(flex[k] || 0, miss); flex[k] -= t; flex["Imprévus"] += t; miss -= t; }
   if (miss > 0) flex["Imprévus"] += miss;
+  // …and savings never fall under their minimum: topped up from shopping, outings, then the extra unexpected cushion
+  let need = savMin - flex["Épargne"] - flex["Investissement"];
+  for (const k of ["Shopping", "Sorties & restaurants", "Imprévus"]) { if (need <= 0) break; const room = k === "Imprévus" ? Math.max(0, flex[k] - impMin) : (flex[k] || 0); const t = Math.min(room, need); flex[k] -= t; flex["Épargne"] += t; need -= t; }
+  if (need > 0) flex["Épargne"] += need;
   // 4. envelopes
   const out = needs.find(n => n.name === "Sorties & restaurants");
   out.amount += flex["Sorties & restaurants"]; delete flex["Sorties & restaurants"];
@@ -1515,8 +1529,8 @@ function buildTailored(income, a) {
   if (card) parts.push("Ta carte restaurant (" + money(card) + " par mois) paye une partie des courses" + (cardOut ? " et des repas dehors" : "") + " : c'est déduit des enveloppes.");
   if (a.meals === "out") parts.push("Tu manges souvent dehors : les restaurants ont une vraie place.");
   if (a.meals === "cook") parts.push("Tu cuisines presque tout : plus de courses, moins de restaurants.");
-  if (!hasTransport && a.transport === "car") parts.push("150 € pour le carburant et l'entretien de la voiture.");
-  if (!hasTransport && a.transport === "metro") parts.push("80 € pour les transports en commun. Ajoute ton abonnement aux dépenses récurrentes pour être précis.");
+  if (!hasTransport && a.transport === "car" && amt("Carburant & entretien")) parts.push(money(amt("Carburant & entretien")) + " pour le carburant et l'entretien de la voiture.");
+  if (!hasTransport && a.transport === "metro" && amt("Transports")) parts.push(money(amt("Transports")) + " pour les transports en commun. Ajoute ton abonnement aux dépenses récurrentes pour être précis.");
   if (hasTransport) parts.push(a.transport === "car" ? "Ton carburant est déjà dans tes dépenses récurrentes." : "Ton abonnement de transport est déjà dans tes dépenses récurrentes.");
   const invested = amt("Investissement");
   const invList = supports.map(x => x.id === "etf" ? "ETF" : x.label.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " et $1");
@@ -1532,6 +1546,7 @@ function buildTailored(income, a) {
   if (a.rhythm === "calm" && !tight) parts.push("Ton mois est calme : sorties et shopping sont réduits, le reste va à l'épargne.");
   if (tight) parts.push(cutEssentials ? "Ta paye est très serrée après tes dépenses fixes : les sorties sont au minimum et les courses ont dû être réduites, vérifie-les."
     : "Ta paye est serrée après tes dépenses fixes : les sorties ont été réduites en premier, les courses et le quotidien sont gardés.");
+  if (tight && saving && goal.id === "plaisir") parts.push("Même serré, " + money(saving) + " sont mis de côté : un petit montant chaque mois, c'est déjà une habitude.");
   const imp = amt("Imprévus"); if (imp) parts.push(money(imp) + " restent de côté pour les imprévus.");
   return { envelopes: envs, recSum, excSum, saving, tight, over: recSum + excSum + housing > income, why: parts.join(" ") };
 }
