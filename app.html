@@ -995,6 +995,8 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: rgb
 .tb-grp { border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; }
 .tb-gh { display: flex; align-items: center; gap: 10px; padding: 2px 0 6px; } .tb-gh .sw { width: 12px; height: 12px; border-radius: 4px; } .tb-gh b { flex: 1; font-family: var(--font-display); font-size: 1.02rem; } .tb-gh span { font-family: var(--font-display); font-weight: 700; }
 .tb-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; border: none; border-top: 1px solid rgba(255,255,255,.1); background: none; color: inherit; font: inherit; text-align: left; width: 100%; cursor: pointer; }
+.voy .tb-fgrp, .voy .strip.tb-fin { color: var(--ink); }
+.voy .tb-fgrp .row.mrow { cursor: pointer; }
 .tb-row.tb-noic { grid-template-columns: minmax(0, 1fr) auto; }
 .tb-nm { display: flex; flex-direction: column; min-width: 0; } .tb-nm b { font-weight: 600; font-size: .93rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tb-nm small { font-size: .72rem; color: var(--muted); }
 .tb-va { font-family: var(--font-display); font-weight: 700; } .tb-va.z { color: var(--muted); }
@@ -3244,7 +3246,7 @@ function tripStripUpdate(r) {
   if (q("#tbRest")) { q("#tbRestL").textContent = n.rest < 0 ? "Au-delà du budget" : "Reste à répartir"; q("#tbRest").textContent = money(Math.abs(n.rest)); q("#tbRestC").dataset.state = n.rest < 0 ? "bad" : n.rest > 0 ? "warn" : "ok"; }
   if (q("#tbTot")) q("#tbTot").textContent = money(n.tot);
   const sc = q("#tbSave"); if (sc) sc.innerHTML = tripSaveCard(r);
-  TCATS.forEach(c => { const el = q('[data-tbc="' + c.id + '"]'); if (el) el.textContent = vnum(tripEnvs0(r).filter(e => e.cat === c.id).reduce((a, e) => a + (e.amount || 0), 0)) + " €"; });
+  TCATS.forEach(c => { const el = q('[data-tbc="' + c.id + '"]'); if (el) el.textContent = money(tripEnvs0(r).filter(e => e.cat === c.id).reduce((a, e) => a + (e.amount || 0), 0)); });
 }
 const tripSaveLine = r => (tripShare(r.trip) < 1 ? 'Ta part : ' + vnum(tripPart(r.trip)) + ' € · ' : '') + (r.ready ? '<span class="v-ok">Budget prêt ✓</span>' : vnum(r.amount) + ' € par mois jusqu\'en ' + esc(monthName(r.trip.month)) + ' · ' + vnum(vsavedFor(r)) + ' € de côté');
 function tbFit(inp) { const c = tbFit.c || (tbFit.c = document.createElement("canvas").getContext("2d")), cs = getComputedStyle(inp); c.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; const txt = inp.value || inp.placeholder || "0", fs = parseFloat(cs.fontSize); inp.style.width = Math.ceil(c.measureText(txt).width - txt.length * fs * .03 + fs * .15) + "px"; }
@@ -3290,15 +3292,16 @@ function tripBudgetView() {
     '<div class="rp-seg tb-seg" role="tablist">' + [["budget", "Budget"], ["depenses", "Dépenses"]].map(([k, l]) => '<button type="button" role="tab" aria-selected="' + (tab === k) + '" data-voy="ttab" data-v="' + k + '"' + (tab === k ? ' class="on"' : '') + '>' + l + '</button>').join("") + '</div>';
   if (tab === "depenses") return head + tripExpensesHtml(r) + '</div>';
   return head +
-    '<div class="card strip tb-fin vg"><div class="strip-row"><div class="cell"><label class="eyebrow" for="tbBudget">Budget du voyage</label><div class="income-field"><input id="tbBudget" class="tb-income" data-tb="budget" inputmode="decimal" autocomplete="off" value="' + (n.b ? vnum(n.b) : '') + '" placeholder="0"><span>€</span></div></div>' +
+    '<div class="card strip tb-fin"><div class="strip-row"><div class="cell"><label class="eyebrow" for="tbBudget">Budget du voyage</label><div class="income-field"><input id="tbBudget" class="tb-income" data-tb="budget" inputmode="decimal" autocomplete="off" value="' + (n.b ? vnum(n.b) : '') + '" placeholder="0"><span>€</span></div></div>' +
       '<div class="cell"><span class="eyebrow">Réparti</span><span class="val num" id="tbTot">' + money(n.tot) + '</span></div>' +
       '<div class="cell remain" id="tbRestC" data-state="' + (n.rest < 0 ? 'bad' : n.rest > 0 ? 'warn' : 'ok') + '"><span class="eyebrow" id="tbRestL">' + (n.rest < 0 ? 'Au-delà du budget' : 'Reste à répartir') + '</span><span class="val num" id="tbRest">' + money(Math.abs(n.rest)) + '</span></div></div>' +
       '<div class="bar" id="tbBar">' + n.bar + '</div></div>' +
     '<div id="tbSave">' + tripSaveCard(r) + '</div>' +
     TCATS.map(c => { const L = env.filter(e => e.cat === c.id);
-      return '<div class="vg tb-grp"><div class="tb-gh"><i class="sw" style="background:' + c.color + '"></i><b>' + esc(c.label) + '</b><span data-tbc="' + c.id + '">' + vnum(L.reduce((a, e) => a + (e.amount || 0), 0)) + ' €</span></div>' +
-        L.map(e => '<button type="button" class="tb-row tb-noic" data-voy="topen" data-eid="' + esc(e.id) + '"><span class="tb-nm"><b>' + esc(e.name || c.label) + '</b></span><span class="tb-va' + (e.amount ? '' : ' z') + '">' + vnum(e.amount || 0) + ' €</span></button>').join("") +
-        '<button type="button" class="tb-add" data-voy="tadd" data-cat="' + c.id + '">＋ Ajouter une enveloppe</button></div>'; }).join("") +
+      return '<div class="card group tb-fgrp"><div class="group-head"><span class="sw" style="background:' + c.color + '"></span><h2>' + esc(c.label) + '</h2><span class="tot num" data-tbc="' + c.id + '">' + money(L.reduce((a, e) => a + (e.amount || 0), 0)) + '</span></div>' +
+        (L.length ? '' : '<div class="empty-group">Aucune enveloppe dans cette catégorie.</div>') +
+        L.map(e => '<div class="row mrow" data-voy="topen" data-eid="' + esc(e.id) + '" role="button" tabindex="0"><span class="nm">' + esc(e.name || c.label) + '</span><span></span><span class="mval">' + money(e.amount || 0) + '</span></div>').join("") +
+        '<button type="button" class="add" data-voy="tadd" data-cat="' + c.id + '">+ Ajouter une enveloppe</button></div>'; }).join("") +
     '<p class="v-sub">Le mois du départ, une catégorie « ' + esc(x.name) + ' » apparaîtra dans tes dépenses pour suivre le voyage.</p></div>';
 }
 function vshareHtml() {
