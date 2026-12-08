@@ -166,7 +166,8 @@ button.fp-step:hover em { background: #f0a432; color: #121212; }
 /* Full-screen menu */
 .menu-wrap { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
 .menu-scrim { position: absolute; inset: 0; background: rgba(18,18,18,.55); }
-.menu-panel { position: relative; width: min(520px, 100%); height: min(680px, 100%); background: var(--bg); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; box-shadow: 0 30px 70px -20px rgba(0,0,0,.5); animation: menuIn .18s ease; }
+.menu-wrap.full, .menu-wrap { padding: 0 !important; }
+.menu-panel { position: relative; width: 100%; height: 100%; background: var(--bg); border-radius: 0; padding-top: max(18px, env(safe-area-inset-top, 0px)) !important; padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)) !important; padding: 18px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; box-shadow: 0 30px 70px -20px rgba(0,0,0,.5); animation: menuIn .18s ease; }
 @keyframes menuIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { .menu-panel, .flame-btn.bump, .bil-flame .ico, .bil-count b { animation: none !important; } }
 .mn-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -865,7 +866,7 @@ a.inline { color: var(--accent); }
 /* ---------- Voyages: ink background, world map with blue seas, dark glass ---------- */
 .voy-map { display: none; }
 body[data-page="voyages"] { background: #121212; }
-body[data-page="voyages"] .voy-map { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+body[data-page="voyages"] .voy-map { display: none; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .voy-map svg { width: 100%; height: 100%; display: block; }
 .voy-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(to bottom, rgba(18,18,18,0), rgba(18,18,18,.85)); }
 body[data-page="voyages"] main { position: relative; z-index: 1; color-scheme: dark;
@@ -994,6 +995,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: rgb
 .tb-grp { border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; }
 .tb-gh { display: flex; align-items: center; gap: 10px; padding: 2px 0 6px; } .tb-gh .sw { width: 12px; height: 12px; border-radius: 4px; } .tb-gh b { flex: 1; font-family: var(--font-display); font-size: 1.02rem; } .tb-gh span { font-family: var(--font-display); font-weight: 700; }
 .tb-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; border: none; border-top: 1px solid rgba(255,255,255,.1); background: none; color: inherit; font: inherit; text-align: left; width: 100%; cursor: pointer; }
+.tb-row.tb-noic { grid-template-columns: minmax(0, 1fr) auto; }
 .tb-nm { display: flex; flex-direction: column; min-width: 0; } .tb-nm b { font-weight: 600; font-size: .93rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tb-nm small { font-size: .72rem; color: var(--muted); }
 .tb-va { font-family: var(--font-display); font-weight: 700; } .tb-va.z { color: var(--muted); }
 .tb-name { background: none; border: none; color: #f2f2ef; font: inherit; font-weight: 600; font-size: .92rem; min-width: 0; outline: none; padding: 4px 0; }
@@ -1005,6 +1007,17 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: rgb
 .v-trip > .v-dc { align-self: center; }
 .v-cd { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; margin-top: 2px; }
 .v-cd .v-dc { grid-row: span 2; } .v-cd b { font-family: var(--font-display); font-size: 1.05rem; } .v-cd .v-cc { grid-column: 2; font-size: .78rem; color: var(--muted); } .v-cd .linkbtn { grid-row: 1 / 3; grid-column: 3; color: #f2f2ef; }
+.v-hero { position: relative; height: 180px; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,.09); background: linear-gradient(180deg, #2a1d12 0%, #3a2613 55%, #1b1b1a 100%); margin-bottom: 4px; }
+.vh-sun { position: absolute; right: 40px; top: 34px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, rgba(240,164,50,.95) 0, rgba(240,164,50,0) 68%); }
+.vh-cloud { position: absolute; height: 10px; border-radius: 99px; background: rgba(242,242,239,.08); animation: vhCl 9s linear infinite; }
+.vh-cloud.c1 { top: 36px; width: 80px; } .vh-cloud.c2 { top: 70px; width: 120px; animation-delay: -4.5s; }
+@keyframes vhCl { from { transform: translateX(110vw); } to { transform: translateX(-160px); } }
+.vh-rw { position: absolute; left: 0; right: 0; bottom: 48px; height: 2px; background: repeating-linear-gradient(90deg, rgba(242,242,239,.35) 0 14px, transparent 14px 26px); animation: vhRw .9s linear infinite; }
+@keyframes vhRw { to { background-position: -26px 0; } }
+.vh-plane { position: absolute; left: -44px; bottom: 50px; width: 36px; height: 36px; fill: #f2f2ef; animation: vhTake 5s cubic-bezier(.45,0,.3,1) infinite; }
+@keyframes vhTake { 0% { transform: translate(0,0) rotate(0); } 35% { transform: translate(140px,0) rotate(0); } 70% { transform: translate(290px,-70px) rotate(-18deg); } 100% { transform: translate(520px,-150px) rotate(-22deg); } }
+.vh-txt { position: absolute; left: 18px; top: 16px; } .vh-txt span { display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: #f2c48a; } .vh-txt b { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; letter-spacing: -.035em; color: #f2f2ef; }
+@media (prefers-reduced-motion: reduce) { .vh-plane, .vh-cloud, .vh-rw { animation: none; } .vh-plane { transform: translate(170px,-40px) rotate(-14deg); } }
 .v-kick { margin: 8px 4px -8px; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: #b9c3d6; }
 .v-start { display: flex; flex-direction: column; gap: 8px; }
 .voy .v-sl { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; border-radius: 18px; padding: 13px 16px; text-align: left; font: inherit; cursor: pointer; }
@@ -1091,7 +1104,9 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: rgb
 .hm-kick { color: #f0a432; }
 .hm-nt { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; letter-spacing: -.035em; line-height: 1.15; margin-top: 4px; text-wrap: balance; }
 .hm-nl { font-size: .86rem; color: #b9b9b2; margin-bottom: 10px; }
-.hm-go { position: relative; border: none; border-radius: 99px; background: #f0a432; color: #121212; font: inherit; font-weight: 800; font-size: .95rem; padding: 13px 16px; cursor: pointer; }
+.hm-field { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 8px 8px 16px; border-radius: 14px; border: 1px solid var(--glass-edge, var(--line)); background: var(--glass, var(--surface)); color: var(--muted); font: inherit; font-size: .95rem; text-align: left; cursor: pointer; }
+.hm-field span { flex: 1; } .hm-field i { font-style: normal; width: 36px; height: 36px; border-radius: 10px; background: #f0a432; color: #121212; display: grid; place-items: center; font: 800 1.3rem var(--font-display); }
+.hm-go { position: relative; border: 1px solid rgba(255,255,255,.18); border-radius: 99px; background: rgba(255,255,255,.08); color: #f2f2ef; font: inherit; font-weight: 700; font-size: .95rem; padding: 13px 16px; cursor: pointer; }
 .hm-go:active { transform: scale(.98); }
 .hm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .hm-tile { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; }
@@ -1828,7 +1843,6 @@ document.addEventListener("click", e => { if (!$("#flamePop").hidden && !e.targe
 const MENU = [
   { p: "rapports", ic: "trend", t: "Rapports", s: "Tes mois en un coup d'œil" },
   { p: "reglages", ic: "sliders", t: "Réglages", s: "Banques, dépenses récurrentes, données" },
-  { p: "trophees", ic: "trophy", t: "Trophées", s: () => TROPHIES.filter(t => t.got()).length + " sur " + TROPHIES.length + " débloqués" },
   { p: "compte", ic: "single", t: "Mon compte", s: "Mot de passe, suppression" }
 ];
 function openMenu(open) {
@@ -1837,8 +1851,6 @@ function openMenu(open) {
   if (!open) return;
   const name = user.displayName || (user.email || "").split("@")[0];
   $("#menuPanel").innerHTML = '<div class="mn-top"><span class="brand">' + $(".top .brand a").innerHTML + '</span><span class="mn-tools"><button type="button" class="mn-close mn-theme" data-menu="theme" aria-label="' + (isDark() ? 'Passer en mode clair' : 'Passer en mode sombre') + '">' + ICON(isDark() ? "sun" : "moon") + '</button><button type="button" class="mn-close" data-menu="close" aria-label="Fermer le menu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></span></div>' +
-    '<div class="mn-who"><span class="av">' + esc((name.trim().charAt(0) || "?").toUpperCase()) + '</span><div><b>' + esc(name) + '</b><span>' + esc(user.email || "") + '</span></div></div>' +
-    (() => { const n = streakInfo(); return '<button type="button" class="mn-flame' + (n ? '' : ' zero') + '" data-menu="flame" aria-expanded="false" aria-controls="mnFp"><span class="sic">' + ICON("fire") + '</span><span><b>' + n + ' mois d\'affilée</b><small>Ma flamme · voir le détail</small></span><span class="arr">›</span></button><div class="mn-fp" id="mnFp" hidden></div>'; })() +
     '<nav class="mn-nav" aria-label="Pages">' + MENU.map(m => '<a href="#' + m.p + '" data-menu="go"' + ((m.group || [m.p]).includes(page) ? ' aria-current="page"' : '') + '><span class="sic">' + ICON(m.ic) + '</span><span><b>' + m.t + '</b><small>' + esc(typeof m.s === "function" ? m.s() : m.s) + '</small></span><span class="arr">›</span></a>').join("") + '</nav>' +
     '<button type="button" class="mn-out" data-menu="logout">' + ICON("door") + 'Se déconnecter</button>';
   const c = $("#menuPanel .mn-close"); if (c) c.focus();
@@ -2285,14 +2297,14 @@ const envIcHtml = e => '<span class="xp-ic row-ic" style="--c:' + groupOf(e.grou
 function mobileRowView(e) {
   const b = bankList().find(x => x.id === e.bank);
   const badge = !banks.length ? '<span></span>' : b ? '<span class="mbadge"><i class="dot" style="background:' + b.color + '"></i>' + esc(b.name) + '</span>' : '<span class="mbadge none">Sans banque</span>';
-  return '<div class="row mrow hasic" data-id="' + esc(e.id) + '" data-act="sheet-open" role="button" tabindex="0" aria-label="Modifier ' + esc(e.name || "l'enveloppe") + '">' + envIcHtml(e) +
+  return '<div class="row mrow" data-id=""' + esc(e.id) + '" data-act="sheet-open" role="button" tabindex="0" aria-label="Modifier ' + esc(e.name || "l'enveloppe") + '">' +
     '<span class="nm' + (e.name ? '' : ' empty') + '">' + esc(e.name || "Sans nom") + '</span>' + badge + '<span class="mval">' + money(e.amount) + '</span></div>';
 }
 function rowView(e, p, locked) {
   if (!locked && isMobile()) return mobileRowView(e);
   const opts = GROUPS.map(g => '<option value="' + g.id + '"' + (g.id === groupOf(e.group).id ? ' selected' : '') + '>' + esc(g.label) + '</option>').join("");
   const hasBank = banks.some(b => b.id === e.bank);
-  return '<div class="row hasic' + (hasBank || !banks.length ? '' : ' nobank') + '" data-id="' + esc(e.id) + '">' + envIcHtml(e) +
+  return '<div class="row' + (hasBank || !banks.length ? '' : ' nobank') + '" data-id="' + esc(e.id) + '">' +
     '<div class="who"><input class="name" value="' + esc(e.name) + '" placeholder="Intitulé" aria-label="Intitulé de l\'enveloppe" maxlength="60">' +
     '<div class="meta"><select class="grp" aria-label="Catégorie">' + opts + '</select>' + (p ? '<span class="delta" data-delta></span>' : '') + '<button class="del" data-act="remove" aria-label="Supprimer l\'enveloppe">Supprimer</button></div></div>' +
     (banks.length ? bankControl(e, locked) : '<span></span>') +
@@ -3002,12 +3014,9 @@ function homeView() {
   return '<div class="home">' +
     '<div class="hm-head">' + tipBtnHtml() +
       '<button type="button" class="rep-btn hm-rb" data-home="search" aria-label="Rechercher">' + ICON("search") + '</button><a class="rep-btn hm-rb" href="#rapports" aria-label="Voir les rapports">' + ICON("trend") + '</a></div>' +
+    (hasBudget(cur) && spendEnvs(cur).length ? '<button type="button" class="hm-field" data-home="expense"><span>Ajouter une dépense…</span><i aria-hidden="true">+</i></button>' : '') +
     '<div class="hm-next"><span class="hm-lbl hm-kick">Prochaine étape · ' + esc(kick) + '</span><b class="hm-nt">' + esc(head) + '</b><span class="hm-nl">' + esc(line) + '</span>' +
-      '<button type="button" class="hm-go" data-home="' + cta[0] + '" data-month="' + M + '">' + esc(cta[1]) + '</button></div>' +
-    (hasBudget(cur) && spendEnvs(cur).length ? '<button type="button" class="hm-add" data-home="expense">＋ Ajouter une dépense</button>' : '') +
-    '<div class="hm-tiles"><div class="card hm-tile"><span class="hm-lbl2">Épargné ce mois</span><b class="hm-tv hm-am">' + big + '</b><small>' + (tc && tc.income ? pctOf(tc.by.epargne, tc.income) + ' de ta paye' : 'Prépare ton budget') + '</small></div>' +
-      '<div class="card hm-tile"><span class="hm-lbl2">Depuis janvier</span><b class="hm-tv">' + money(saved) + '</b><small>' + (ids.length ? ids.length + ' mois de budget' : 'C\'est parti !') + '</small></div></div>' +
-    '<div class="card hm-card"><span class="hm-lbl2">Tes projets</span>' + tripHtml + '</div></div>';
+      '<button type="button" class="hm-go" data-home="' + cta[0] + '" data-month="' + M + '">' + esc(cta[1]) + '</button></div></div>';
 }
 mainEl.addEventListener("click", e => {
   const b = e.target.closest("[data-home]"); if (!b || page !== "accueil") return;
@@ -3288,7 +3297,7 @@ function tripBudgetView() {
     '<div id="tbSave">' + tripSaveCard(r) + '</div>' +
     TCATS.map(c => { const L = env.filter(e => e.cat === c.id);
       return '<div class="vg tb-grp"><div class="tb-gh"><i class="sw" style="background:' + c.color + '"></i><b>' + esc(c.label) + '</b><span data-tbc="' + c.id + '">' + vnum(L.reduce((a, e) => a + (e.amount || 0), 0)) + ' €</span></div>' +
-        L.map(e => '<button type="button" class="tb-row" data-voy="topen" data-eid="' + esc(e.id) + '"><span class="xp-ic" style="--c:' + c.color + '">' + ICON(tripEnvIc(e)) + '</span><span class="tb-nm"><b>' + esc(e.name || c.label) + '</b><small>' + esc(c.label) + '</small></span><span class="tb-va' + (e.amount ? '' : ' z') + '">' + vnum(e.amount || 0) + ' €</span></button>').join("") +
+        L.map(e => '<button type="button" class="tb-row tb-noic" data-voy="topen" data-eid="' + esc(e.id) + '"><span class="tb-nm"><b>' + esc(e.name || c.label) + '</b></span><span class="tb-va' + (e.amount ? '' : ' z') + '">' + vnum(e.amount || 0) + ' €</span></button>').join("") +
         '<button type="button" class="tb-add" data-voy="tadd" data-cat="' + c.id + '">＋ Ajouter une enveloppe</button></div>'; }).join("") +
     '<p class="v-sub">Le mois du départ, une catégorie « ' + esc(x.name) + ' » apparaîtra dans tes dépenses pour suivre le voyage.</p></div>';
 }
@@ -3322,7 +3331,9 @@ function voyView() {
   if (voy.step === "tbudget") return tripBudgetView();
   if (voy.step === "tinfo") { const r = tripOf(); if (!r) { voy = VOY0(); return voyView(); } return '<div class="voy">' + vtop('Informations') + tripInfosHtml(r) + '</div>'; }
   if (voy.step === "home") {
-    return '<div class="voy"><div class="v-kick">Nouveau voyage</div><h1 class="v-h v-h2">Où part-on ?</h1><div class="v-start">' +
+    return '<div class="voy"><div class="v-hero" aria-hidden="false"><span class="vh-sun"></span><span class="vh-cloud c1"></span><span class="vh-cloud c2"></span><span class="vh-rw"></span>' +
+      '<svg class="vh-plane" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(90 12 12)" d="M12 2.5c.9 0 1.5 1 1.5 2.2V9l7 4.2v2l-7-2.2v4.3l2 1.6v1.6l-3.5-1-3.5 1v-1.6l2-1.6V13l-7 2.2v-2l7-4.2V4.7c0-1.2.6-2.2 1.5-2.2z"/></svg>' +
+      '<div class="vh-txt"><span>Nouveau voyage</span><b>Où part-on ?</b></div></div><div class="v-start">' +
       '<button type="button" class="vg v-sl" data-voy="estimate"><span class="v-ic">' + ICON("plane") + '</span><span><b>Estimer un voyage</b><small>Loucio calcule le budget pour toi</small></span><span class="v-arr">›</span></button>' +
       '<button type="button" class="vg v-sl" data-voy="custom"><span class="v-ic">' + ICON("palm") + '</span><span><b>Créer un voyage</b><small>Tu choisis toi-même les montants</small></span><span class="v-arr">›</span></button></div>' +
       vtripsHtml() + '</div>';
