@@ -1,6 +1,6 @@
 {
-  "name": "Loucio",
-  "short_name": "Loucio",
+  "name": "Luma",
+  "short_name": "Luma",
   "description": "Ton petit agent de poche pour planifier ton budget du mois.",
   "start_url": "app.html",
   "scope": "./",
