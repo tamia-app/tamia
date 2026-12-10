@@ -255,15 +255,17 @@ button.fp-step:hover em { background: #f0a432; color: #121212; }
 .acct-pop .acct-confirm { padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; }
 .acct-pop .acct-confirm .btnrow { justify-content: flex-end; }
 /* Row under the ink header: page tabs on the left, month selector on the right */
-.subnav { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-top: -4px; }
+.subnav { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-top: 0; }
 .subnav .right { margin-left: auto; }
 @media (max-width: 480px) { .subnav .right { margin-left: 0; } }
 .sync { font-size: 0.78rem; color: var(--muted); text-align: right; min-width: 5.5em; }
 @media (max-width: 520px) { .sync { display: none; } }
 
 /* Budget strip (Finances) */
-.strip { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 5; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 10; background: var(--bg); }
+.strip { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+/* solid cap under the status bar: a real fixed element so iOS tints the bar with it instead of blurring the page under it */
+.topcap { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 55; pointer-events: none; }
 .strip-row { display: flex; align-items: flex-start; gap: 12px 32px; flex-wrap: wrap; }
 .cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cell .val { font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; letter-spacing: -0.01em; line-height: 1.2; }
@@ -841,7 +843,7 @@ a.inline { color: var(--accent); }
 
 /* ---------- header reduced to the ink bar; tabs: Finances, Objectifs, Voyages, Plus ---------- */
 .top { display: none; }
-.app { padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.app { padding-top: max(20px, env(safe-area-inset-top, 0px)); }
 .subnav .tabs a { padding: 7px 10px; min-width: 64px; }
 @media (max-width: 380px) { .subnav .tabs a { padding: 7px 6px; min-width: 56px; } }
 /* menu: flame card */
@@ -857,7 +859,7 @@ a.inline { color: var(--accent); }
 .mn-fp[hidden] { display: none; }
 .mn-fp .fp-head { display: none; }
 /* coming soon */
-.soon { max-width: 560px; margin: 24px auto 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 24px; }
+.soon { max-width: 560px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 24px; }
 .soon-ic { width: 56px; height: 56px; border-radius: 18px; background: var(--sunk); display: grid; place-items: center; }
 .soon-ic .ico { width: 30px; height: 30px; }
 .soon-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: #fde9c7; color: #a8650f; border-radius: 99px; padding: 3px 10px; }
@@ -1223,6 +1225,7 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adj
 </style>
 </head>
 <body>
+<div class="topcap" aria-hidden="true"></div>
 <div id="boot" class="auth-wrap"><p style="color:var(--muted)">Chargement…</p></div>
 
 <div id="authView" class="auth-wrap" hidden>
