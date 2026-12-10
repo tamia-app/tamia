@@ -18,6 +18,9 @@
 <style>
 html, body { height: 100%; }
 body { margin: 0; -webkit-font-smoothing: antialiased; }
+/* the page scrolls inside body, not the document: iOS then adds no blur under the status bar */
+html { box-sizing: border-box; overflow: hidden; }
+body { overflow-y: auto; overscroll-behavior-y: none; }
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 [hidden] { display: none !important; }
 /* Luma app. Layout: header with page tabs + compact month selector; Finances = horizontal budget strip then full-width envelope groups, each envelope tied to a bank; Rapports = breakdown, ranking, 12-month chart, history. */
@@ -1590,6 +1593,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&a
 const parse = v => { const n = parseFloat(String(v).replace(/[\s €]/g, "").replace(",", ".")); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
 const show = n => n ? String(n).replace(".", ",") : "";
 const pctOf = (v, base) => base ? Math.round(v / base * 100) + " %" : "–";
+const toTop = () => { document.body.scrollTop = 0; window.scrollTo(0, 0); };
 const uid = () => Math.random().toString(36).slice(2, 10);
 const clone = o => JSON.parse(JSON.stringify(o));
 const monthId = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
@@ -2096,14 +2100,14 @@ function wizGo(delta) {
   if (wiz.step === "result" && delta > 0) {
     const g = GOALS.find(x => x.id === wiz.a.need);
     mainEl.innerHTML = thinkHtml("Je prépare ton budget…", ["Ta paye : " + money(wiz.income), "Tes dépenses récurrentes", "Objectif : " + (g ? g.label : "équilibre"), "Répartition des enveloppes", "Marge pour les imprévus"]);
-    window.scrollTo(0, 0);
+    toTop();
     runThink(() => { if (wiz && wiz.step === "result" && page === "finances") render(); });
     return;
   }
   render();
   const w = mainEl.querySelector(".wiz");
   if (w) { w.classList.add("fresh"); w.addEventListener("pointermove", () => w.classList.remove("fresh"), { once: true }); }
-  window.scrollTo(0, 0);
+  toTop();
 }
 
 /* ---------- Dépenses: journal of real expenses, per month (months[id].expenses) ---------- */
@@ -3453,10 +3457,10 @@ function voyView() {
 }
 $("#tab-voyages").addEventListener("click", e => { if (page !== "voyages") return; e.preventDefault(); voy = VOY0(); voyGo("home"); });
 function voyThink() {
-  voy.step = "thinking"; render(); scrollTo(0, 0);
+  voy.step = "thinking"; render(); toTop();
   runThink(() => { if (page === "voyages" && voy.step === "thinking") voyGo("result"); });
 }
-function voyGo(step) { voy.step = step; render(); scrollTo(0, 0); }
+function voyGo(step) { voy.step = step; render(); toTop(); }
 mainEl.addEventListener("input", e => {
   const t = e.target;
   if (t.dataset.vn) { vfit(t); voy[t.dataset.vn] = Math.round(parse(t.value)); const er = $("#vnErr"); if (er) er.hidden = true; return; }
@@ -3493,7 +3497,7 @@ mainEl.addEventListener("click", e => {
     if (r.trip.custom) { voy = Object.assign(VOY0(), { trip: r.id, share: r.trip.people >= 2 ? tripShare(r.trip) : null, id: r.trip.dest || null, q: r.trip.dest ? "" : (r.trip.name || ""), cname: r.trip.name, month: r.trip.month, days: r.trip.days, people: r.trip.people, budget: r.trip.budget, saved: r.trip.saved || 0 }); voyGo("custom"); return; } voy = Object.assign(VOY0(), { id: r.trip.dest, month: r.trip.month, days: r.trip.days, people: r.trip.people, style: r.trip.style, mode: r.trip.mode || "avion", from: r.trip.dep, trip: r.id }); voyGo("result"); return; }
   if (a === "tedit") { const r = tripOf(); if (!r) return; b.dataset.open = "1"; b.dataset.rid = r.id; b.dataset.voy = "trip"; b.click(); return; }
   if (a === "tinfo") { voyGo("tinfo"); return; }
-  if (a === "ttab") { voy.ttab = b.dataset.v; render(); scrollTo(0, 0); return; }
+  if (a === "ttab") { voy.ttab = b.dataset.v; render(); toTop(); return; }
   if (a === "tadd") { const r = tripOf(); if (!r) return; openTripSheet(r, { id: uid(), cat: b.dataset.cat, name: "", amount: 0 }, true); return; }
   if (a === "topen") { const r = tripOf(); if (!r) return; const e = tripEnvs0(r).find(x => x.id === b.dataset.eid); if (e) openTripSheet(r, e, false); return; }
   if (a === "estimate") { voy = VOY0(); voyGo("search"); return; }
@@ -3769,7 +3773,7 @@ mainEl.addEventListener("click", e => {
     newIncomeDraft = income;
     wiz = { step: "need", income, a: { need: "", project: {}, exc: {}, invest: [], rhythm: "",
       home: "", kids: "", share: "", housing: 0, noHousing: false, meals: "", tickets: "", ticketsAmt: 0, transport: "" } };
-    render(); window.scrollTo(0, 0); return;
+    render(); toTop(); return;
   }
   if (act === "wiz-back") { wizGo(-1); return; }
   if (act === "wiz-next") { wizGo(1); return; }
@@ -3794,7 +3798,7 @@ mainEl.addEventListener("click", e => {
     const r = wiz.result || buildTailored(wiz.income, wiz.a);
     work = { income: wiz.income, envelopes: r.envelopes, note: "", validated: false, goal: wiz.a.need, goalWhy: r.why, goalOver: r.over, createdAt: new Date().toISOString() };
     wiz = null; newIncomeDraft = null;
-    changed(false); render(); flush(); window.scrollTo(0, 0);
+    changed(false); render(); flush(); toTop();
     return;
   }
   if (act === "goal-hide") { work.goalHidden = true; changed(false); render(); return; }
