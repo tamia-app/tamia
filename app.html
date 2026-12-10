@@ -302,6 +302,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .validbox .vb-edit { background: var(--surface); color: var(--ink); border-color: var(--line); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .validbox .btn.primary { background: #f2f2ef; border-color: #f2f2ef; color: #121212; } }
 :root[data-theme="dark"] .validbox .btn.primary { background: #f2f2ef; border-color: #f2f2ef; color: #121212; }
+.validbox .btn, .validbox .btn.primary, #mini .btn.primary { box-shadow: none !important; }
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 600; color: var(--ok); background: var(--ok-soft); border-radius: 99px; padding: 6px 12px; white-space: nowrap; }
 .status svg { width: 14px; height: 14px; }
 .locked .add, .locked .del, .locked .danger-zone, .locked .empty-group, .locked [data-act="round"] { display: none; }
