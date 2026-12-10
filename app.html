@@ -262,8 +262,8 @@ button.fp-step:hover em { background: #f0a432; color: #121212; }
 @media (max-width: 520px) { .sync { display: none; } }
 
 /* Budget strip (Finances) */
-.strip { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.strip { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 10; background: var(--bg); }
 .strip-row { display: flex; align-items: flex-start; gap: 12px 32px; flex-wrap: wrap; }
 .cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cell .val { font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; letter-spacing: -0.01em; line-height: 1.2; }
@@ -841,7 +841,7 @@ a.inline { color: var(--accent); }
 
 /* ---------- header reduced to the ink bar; tabs: Finances, Objectifs, Voyages, Plus ---------- */
 .top { display: none; }
-.app { padding-top: max(20px, env(safe-area-inset-top, 0px)); }
+.app { padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
 .subnav .tabs a { padding: 7px 10px; min-width: 64px; }
 @media (max-width: 380px) { .subnav .tabs a { padding: 7px 6px; min-width: 56px; } }
 /* menu: flame card */
@@ -2299,7 +2299,7 @@ const envIcHtml = e => '<span class="xp-ic row-ic" style="--c:' + groupOf(e.grou
 function mobileRowView(e) {
   const b = bankList().find(x => x.id === e.bank);
   const badge = !banks.length ? '<span></span>' : b ? '<span class="mbadge"><i class="dot" style="background:' + b.color + '"></i>' + esc(b.name) + '</span>' : '<span class="mbadge none">Sans banque</span>';
-  return '<div class="row mrow" data-id=""' + esc(e.id) + '" data-act="sheet-open" role="button" tabindex="0" aria-label="Modifier ' + esc(e.name || "l'enveloppe") + '">' +
+  return '<div class="row mrow" data-id="' + esc(e.id) + '" data-act="sheet-open" role="button" tabindex="0" aria-label="Modifier ' + esc(e.name || "l'enveloppe") + '">' +
     '<span class="nm' + (e.name ? '' : ' empty') + '">' + esc(e.name || "Sans nom") + '</span>' + badge + '<span class="mval">' + money(e.amount) + '</span></div>';
 }
 function rowView(e, p, locked) {
