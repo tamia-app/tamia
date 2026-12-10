@@ -2642,6 +2642,19 @@ function flush() {
     notice("L'enregistrement a échoué" + (err && err.code ? " (" + err.code + ")" : "") + ". Vérifie ta connexion internet.");
   });
 }
+// every envelope needs an id so it can be opened; older or imported ones may lack it
+function fixEnvIds(m) {
+  if (m && Array.isArray(m.envelopes)) {
+    const seen = new Set();
+    m.envelopes = m.envelopes.map((e, i) => {
+      let id = e && e.id != null && e.id !== "" ? String(e.id) : "n" + i;
+      while (seen.has(id)) id += "x";
+      seen.add(id);
+      return id === e.id ? e : Object.assign({}, e, { id });
+    });
+  }
+  return m;
+}
 function goTo(id) {
   if (saveTimer) flush();
   wiz = null; newIncomeDraft = null;
@@ -2683,7 +2696,7 @@ function startListeners() {
   }, err => notice("Impossible de charger ton profil (" + err.code + "). Recharge la page.")));
   unsubs.push(onSnapshot(monthsCol(), snap => {
     const next = {};
-    snap.docs.forEach(d => { if (isMonthId(d.id)) next[d.id] = d.data(); });
+    snap.docs.forEach(d => { if (isMonthId(d.id)) next[d.id] = fixEnvIds(d.data()); });
     if (dirty && work) next[current] = clone(work);
     const first = !loaded;
     months = next; loaded = true;
@@ -3579,7 +3592,7 @@ async function deleteAccount() {
 }
 
 /* ---------- events ---------- */
-const findEnv = el => { const row = el.closest(".row"); return row && work && work.envelopes.find(e => e.id === row.dataset.id); };
+const findEnv = el => { const row = el.closest(".row"); return row && work && work.envelopes.find(e => String(e.id) === row.dataset.id); };
 /* month picker (badge + 12-month grid) */
 const MONTHS_SHORT = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."];
 let pickYear = Number(thisMonth.slice(0, 4));
