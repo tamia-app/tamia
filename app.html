@@ -3257,7 +3257,7 @@ function homeView() {
     const t = r.trip, x = tripInfo(t), got = vsavedFor(r), pc = Math.min(100, Math.max(3, Math.round(got / Math.max(1, t.budget) * 100)));
     const [ty, tm] = t.month.split("-").map(Number), nm = (ty - now.getFullYear()) * 12 + tm - 1 - now.getMonth();
     const soon = nm <= 0 ? "ce mois-ci" : nm === 1 ? "le mois prochain" : "dans " + nm + " mois";
-    const pic = t.dest ? '<img src="img/dest/' + esc(t.dest) + '.webp" alt="" loading="lazy">' : '';
+    const pic = t.dest ? '<img src="img/dest/' + esc(t.dest) + '.webp?v=2" alt="" loading="lazy">' : '';
     return '<a class="rm-trip" href="#voyages" data-home="trip" data-rid="' + esc(r.id) + '" style="--c:' + esc(x.color || "#2d2d2d") + '">' + pic + '<span class="rm-tag">' + esc(soon) + '</span>' +
       '<span class="rm-tb"><small>' + esc(label(t.month).toUpperCase()) + ' · ' + money(got) + ' SUR ' + money(t.budget) + '</small><b>' + esc(r.name || ("Voyage à " + x.name)) + '</b><span class="rm-pb"><i style="width:' + pc + '%"></i></span></span></a>';
   }).join("");
@@ -3486,7 +3486,7 @@ function vfromResults() {
 // a trip becomes a recurring expense limited to the months before departure (from → until), in "Projets personnels"
 const vtrip = () => voy.trip && recurring.find(r => r.id === voy.trip && r.trip);
 const vtrips = () => recurring.filter(r => r.trip && (r.trip.custom || (DEST && DEST.destinations.some(d => d.id === r.trip.dest)))).sort((a, b) => a.trip.month.localeCompare(b.trip.month));
-const photoOf = d => d && d.id ? '<img src="img/dest/' + d.id + '.webp" alt="" loading="lazy">' : "";
+const photoOf = d => d && d.id ? '<img src="img/dest/' + d.id + '.webp?v=2" alt="" loading="lazy">' : "";
 function tripInfo(t) {
   const x = t.dest && DEST && DEST.destinations.find(y => y.id === t.dest);
   if (x) return { name: x.name, code: x.countryCode, color: x.color, flag: photoOf(x) };
