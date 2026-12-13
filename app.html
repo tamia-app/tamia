@@ -1413,6 +1413,43 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 :root:not([data-theme="dark"]) .v-top .v-proj-btn{background:#efefee!important;background-image:none!important}
 :root:not([data-theme="dark"]) body[data-page="voyages"] .subnav .tabs a[aria-current="page"],:root:not([data-theme="dark"]) .subnav .tabs a[aria-current="page"]{background-image:none!important}
 }
+
+/* ---------- crédits ---------- */
+.ln { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.ln-empty { padding: 26px 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.ln-empty > .ico { width: 34px; height: 34px; color: var(--accent); }
+.ln-empty h2 { margin: 0; font-family: var(--font-display); } .ln-empty p { margin: 0 0 6px; color: var(--muted); line-height: 1.45; }
+.ln-sum { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.ln-sum-r { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ln-sum small { display: block; font-size: .68rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; opacity: .72; }
+.ln-sum b { font-family: var(--font-display); font-size: 1.45rem; white-space: nowrap; letter-spacing: -.02em; } .ln-sum em { font-style: normal; font-size: .8rem; margin-left: 3px; opacity: .7; font-weight: 600; }
+.ln-sum-n { font-size: .82rem; opacity: .72; }
+.ln-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.ln-head { display: flex; align-items: center; gap: 12px; }
+.ln-ic { width: 42px; height: 42px; border-radius: 13px; background: var(--sunk); display: grid; place-items: center; flex: none; } .ln-ic .ico { width: 22px; height: 22px; }
+.ln-t { flex: 1; min-width: 0; } .ln-t b { display: block; font-family: var(--font-display); font-size: 1.05rem; } .ln-t small { color: var(--muted); font-size: .8rem; }
+.ln-edit { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 7px 13px; font: inherit; font-weight: 700; font-size: .8rem; cursor: pointer; }
+.ln-big { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .ln-big b { font-family: var(--font-display); font-size: 1.9rem; letter-spacing: -.03em; } .ln-big span { color: var(--muted); font-size: .88rem; }
+.ln-bar { height: 8px; border-radius: 99px; background: var(--sunk); overflow: hidden; } .ln-bar i { display: block; height: 100%; border-radius: 99px; background: #f0a432; }
+.ln-pc { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 600; margin-top: -4px; }
+.ln-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ln-grid small { display: block; color: var(--muted); font-size: .74rem; font-weight: 600; } .ln-grid b { font-family: var(--font-display); font-size: 1.02rem; } .ln-grid em { display: block; font-style: normal; font-size: .72rem; color: var(--muted); }
+.ln-recbtn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; } .ln-recbtn .ico { width: 18px; height: 18px; }
+.ln-rec { display: flex; align-items: center; gap: 8px; font-size: .84rem; font-weight: 600; background: var(--sunk); border-radius: 12px; padding: 10px 12px; } .ln-rec .ico { width: 18px; height: 18px; color: #2f9e62; flex: none; } .ln-rec span { flex: 1; } .ln-rec .linkbtn { font-size: .8rem; }
+.ln-add { width: 100%; }
+.ln-form { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 12px; } .ln-form h2 { margin: 0 0 2px; font-family: var(--font-display); }
+.ln-kinds { display: flex; gap: 6px; flex-wrap: wrap; }
+.ln-kinds button { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 8px 12px; font: inherit; font-weight: 700; font-size: .82rem; cursor: pointer; }
+.ln-kinds button .ico { width: 16px; height: 16px; } .ln-kinds button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.ln-f { display: flex; flex-direction: column; gap: 5px; min-width: 0; } .ln-f > span:first-child { font-size: .78rem; font-weight: 700; color: var(--muted); }
+.ln-in { display: flex; align-items: center; gap: 6px; background: var(--sunk); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
+.ln-in input, .ln-in select { flex: 1; min-width: 0; width: 100%; background: none; border: none; outline: none; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 600; padding: 11px 0; }
+.ln-in em { font-style: normal; color: var(--muted); font-weight: 600; font-size: .88rem; }
+.ln-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ln-hint { margin: 0; font-size: .8rem; color: var(--muted); line-height: 1.4; } .ln-err { margin: 0; color: #d0472f; font-weight: 600; font-size: .84rem; }
+.ln-act { display: flex; gap: 8px; } .ln-act .btn { flex: 1; }
+.ln-delbtn { align-self: center; color: #d0472f; font-size: .84rem; }
+.ln-del { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .86rem; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -1803,6 +1840,7 @@ let user = null;
 let profile = null, profileLoaded = false;
 let banks = [];
 let recurring = [];
+let loans = [], loanEdit = null, loanDel = null;
 let newGoal = "epargne";
 let newIncomeDraft = null;
 let page = "finances";
@@ -2045,6 +2083,7 @@ document.addEventListener("click", e => { if (!$("#flamePop").hidden && !e.targe
 // Full-screen menu
 const MENU = [
   { p: "rapports", ic: "trend", t: "Rapports", s: "Tes mois en un coup d'œil" },
+  { p: "credits", ic: "landmark", t: "Crédits", s: "Tes prêts et ce qu'il reste à rembourser" },
   { p: "reglages", ic: "sliders", t: "Réglages", s: "Banques, dépenses récurrentes, données" },
   { p: "compte", ic: "single", t: "Mon compte", s: "Mot de passe, suppression" }
 ];
@@ -2113,7 +2152,7 @@ function render() {
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = page === "voyages" ? (isDark() ? "#1a1816" : "#faf9f9") : getComputedStyle(document.body).backgroundColor;
   renderFlame();
   renderValidBox();
-  [["tab-accueil", ["accueil"]], ["tab-finances", ["finances"]], ["tab-objectifs", ["objectifs"]], ["tab-voyages", ["voyages"]], ["menuBtn", ["rapports", "reglages", "trophees", "compte"]]].forEach(([id, ps]) => { const a = $("#" + id); if (ps.includes(page)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  [["tab-accueil", ["accueil"]], ["tab-finances", ["finances"]], ["tab-objectifs", ["objectifs"]], ["tab-voyages", ["voyages"]], ["menuBtn", ["rapports", "credits", "reglages", "trophees", "compte"]]].forEach(([id, ps]) => { const a = $("#" + id); if (ps.includes(page)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (page === "objectifs") { mainEl.innerHTML = goalsSoonView(); return; }
   if (page === "voyages") { mainEl.innerHTML = voyView(); voyMapView(); mainEl.querySelectorAll("[data-tb]").forEach(tbFit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => mainEl.querySelectorAll("[data-tb]").forEach(tbFit)); mainEl.querySelectorAll("[data-vn]").forEach(vfit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => mainEl.querySelectorAll("[data-vn]").forEach(vfit)); return; }
   if (!loaded || !profileLoaded) { mainEl.innerHTML = '<div class="card loading">Chargement de tes budgets…</div>'; return; }
@@ -2121,6 +2160,7 @@ function render() {
   if (page === "reglages") { mainEl.innerHTML = settingsView(); return; }
   if (page === "compte") { mainEl.innerHTML = accountView(); return; }
   if (page === "trophees") { mainEl.innerHTML = trophiesView(); return; }
+  if (page === "credits") { mainEl.innerHTML = loansView(); return; }
   if (!profile) { mainEl.innerHTML = onboardingView(); return; }
   if (page === "accueil") { mainEl.innerHTML = homeView(); return; }
   if (page === "rapports") { mainEl.innerHTML = reportsView(); return; }
@@ -2907,6 +2947,7 @@ function startListeners() {
     profile = snap.exists() ? snap.data() : null;
     banks = (profile && Array.isArray(profile.banks)) ? profile.banks.filter(b => b && b.id && b.name) : [];
     recurring = (profile && Array.isArray(profile.recurring)) ? profile.recurring.filter(r => r && r.id) : [];
+    loans = (profile && Array.isArray(profile.loans)) ? profile.loans.filter(l => l && l.id) : [];
     if (profile && profile.lastGoal && GOALS.some(g => g.id === profile.lastGoal) && !newGoalTouched) newGoal = profile.lastGoal;
     const first = !profileLoaded;
     profileLoaded = true;
@@ -3133,7 +3174,7 @@ function searchItems(q) {
   const n = vnorm(q); if (!n) return [];
   const hit = x => vnorm(x).includes(n);
   const out = [];
-  [["Finances", "finances", "wallet"], ["Voyages", "voyages", "plane"], ["Objectifs", "objectifs", "piggy"], ["Rapports", "rapports", "trend"], ["Réglages", "reglages", "sliders"], ["Trophées", "trophees", "trophy"], ["Mon compte", "compte", "single"]]
+  [["Finances", "finances", "wallet"], ["Voyages", "voyages", "plane"], ["Objectifs", "objectifs", "piggy"], ["Rapports", "rapports", "trend"], ["Crédits", "credits", "landmark"], ["Réglages", "reglages", "sliders"], ["Trophées", "trophees", "trophy"], ["Mon compte", "compte", "single"]]
     .forEach(([t, p, ic]) => { if (hit(t)) out.push({ ic, t, s: "Page", go: "page", v: p }); });
   Object.keys(months).sort().reverse().forEach(id => { if (hasBudget(id) && hit(label(id))) out.push({ ic: "calendar", t: label(id), s: "Budget · " + money(totals(months[id]).income) + " de paye", go: "month", v: id }); });
   const seen = new Set();
@@ -3228,6 +3269,97 @@ function homeView() {
       '<img class="rm-img" src="img/robby-' + (happy ? 'fier' : 'motive') + '.webp?v=2" alt=""></div>' +
       '<button type="button" class="hm-go" data-home="' + cta[0] + '" data-month="' + M + '">' + esc(cta[1]) + '</button></div>' + addHtml + tripHtml + '</div>';
 }
+/* ---------- crédits ---------- */
+const LOAN_KINDS = [["immo", "Immobilier", "home"], ["conso", "Consommation", "bag"], ["auto", "Auto", "car"], ["etudiant", "Étudiant", "sprout"], ["autre", "Autre", "receipt"]];
+const loanKind = k => LOAN_KINDS.find(x => x[0] === k) || LOAN_KINDS[4];
+const monthsDiff = (a, b) => { const [y1, m1] = a.split("-").map(Number), [y2, m2] = b.split("-").map(Number); return (y2 - y1) * 12 + m2 - m1; };
+const loanCalcMonthly = (P, rate, n) => { if (!P || !n) return 0; const r = rate / 1200; return r > 0 ? P * r / (1 - Math.pow(1 + r, -n)) : P / n; };
+function loanStats(l) {
+  const P = parse(l.principal), n = Math.max(0, Math.round(parse(l.months))), r = parse(l.rate) / 1200;
+  const m = parse(l.monthly) || Math.round(loanCalcMonthly(P, parse(l.rate), n) * 100) / 100, ins = parse(l.insurance);
+  const start = l.start || thisMonth, k = Math.min(n, Math.max(0, monthsDiff(start, thisMonth)));
+  let B = r > 0 ? P * Math.pow(1 + r, k) - m * (Math.pow(1 + r, k) - 1) / r : P - m * k;
+  if (k >= n) B = 0;
+  B = Math.max(0, Math.round(B * 100) / 100);
+  const left = n - k, end = shiftMonth(start, Math.max(0, n - 1));
+  const toPay = Math.round(m * left * 100) / 100;
+  return { P, n, m, ins, k, B, left, end, toPay, interest: Math.max(0, Math.round((toPay - B) * 100) / 100), pct: P ? Math.min(100, Math.max(0, Math.round((1 - B / P) * 100))) : 0, done: left <= 0 };
+}
+const loanRec = l => l.recId ? recurring.find(r => r.id === l.recId) : null;
+function loansView() {
+  if (loanEdit) return loanFormView();
+  const L = loans.slice().sort((a, b) => loanStats(b).B - loanStats(a).B);
+  const S = L.map(loanStats), owe = S.reduce((a, x) => a + x.B, 0), month = L.reduce((a, l, i) => a + (S[i].done ? 0 : S[i].m + S[i].ins), 0);
+  let h = '<div class="ln">';
+  if (!L.length) return h + '<div class="card ln-empty">' + ICON("landmark") + '<h2>Tes crédits</h2><p>Ajoute ton crédit immobilier ou à la consommation pour voir ce qu\'il te reste à rembourser, ta mensualité et la date de fin. Tu pourras aussi l\'ajouter à tes dépenses récurrentes en un geste.</p><button type="button" class="btn primary" data-loan="new">Ajouter un crédit</button></div></div>';
+  h += '<div class="card strip ln-sum"><div class="ln-sum-r"><div><small>Reste à rembourser</small><b>' + money(Math.round(owe)) + '</b></div><div><small>Mensualités</small><b>' + money(Math.round(month)) + '<em>/mois</em></b></div></div>' +
+    '<span class="ln-sum-n">' + L.length + ' crédit' + (L.length > 1 ? 's' : '') + ' en cours</span></div>';
+  h += L.map((l, i) => { const x = S[i], kd = loanKind(l.kind), rec = loanRec(l), bk = bankList().find(b => b.id === l.bank);
+    return '<div class="card ln-card"><div class="ln-head"><span class="ln-ic">' + ICON(kd[2]) + '</span><span class="ln-t"><b>' + esc(l.name || kd[1]) + '</b><small>' + esc(kd[1]) + (bk ? ' · ' + esc(bk.name) : '') + (parse(l.rate) ? ' · ' + show(parse(l.rate)) + ' %' : '') + '</small></span><button type="button" class="ln-edit" data-loan="edit" data-id="' + esc(l.id) + '">Modifier</button></div>' +
+      '<div class="ln-big"><b>' + money(Math.round(x.B)) + '</b><span>restants sur ' + money(Math.round(x.P)) + '</span></div>' +
+      '<div class="ln-bar"><i style="width:' + x.pct + '%"></i></div><div class="ln-pc"><span>' + x.pct + ' % remboursé</span><span>' + (x.done ? 'Terminé' : x.left + ' mois restant' + (x.left > 1 ? 's' : '')) + '</span></div>' +
+      '<div class="ln-grid"><div><small>Mensualité</small><b>' + money2(x.m + x.ins) + '</b>' + (x.ins ? '<em>dont ' + money2(x.ins) + ' d\'assurance</em>' : '') + '</div><div><small>Fin du crédit</small><b>' + esc(capFirst(label(x.end))) + '</b></div>' +
+      '<div><small>Encore à payer</small><b>' + money(Math.round(x.toPay + x.ins * x.left)) + '</b></div><div><small>Dont intérêts</small><b>' + money(Math.round(x.interest)) + '</b></div></div>' +
+      (x.done ? '' : rec ? '<div class="ln-rec on">' + ICON("check") + '<span>Dans tes dépenses récurrentes · ' + money2(parse(rec.amount)) + ' /mois</span><button type="button" class="linkbtn" data-loan="unrec" data-id="' + esc(l.id) + '">Retirer</button></div>'
+        : '<button type="button" class="btn ln-recbtn" data-loan="rec" data-id="' + esc(l.id) + '">' + ICON("subs") + 'Ajouter aux dépenses récurrentes</button>') + '</div>'; }).join("");
+  return h + '<button type="button" class="btn ln-add" data-loan="new">+ Ajouter un crédit</button></div>';
+}
+function loanFormView() {
+  const f = loanEdit, isNew = !loans.some(l => l.id === f.id), calc = loanCalcMonthly(parse(f.principal), parse(f.rate), Math.round(parse(f.months)));
+  const bl = bankList();
+  const inp = (k, lab, ph, unit, mode) => '<label class="ln-f"><span>' + lab + '</span><span class="ln-in"><input data-lf="' + k + '" inputmode="' + (mode || "decimal") + '" autocomplete="off" value="' + esc(f[k] == null ? "" : String(f[k])) + '" placeholder="' + esc(ph) + '">' + (unit ? '<em>' + unit + '</em>' : '') + '</span></label>';
+  return '<div class="ln"><div class="card ln-form"><h2>' + (isNew ? 'Nouveau crédit' : 'Modifier le crédit') + '</h2>' +
+    '<div class="ln-kinds">' + LOAN_KINDS.map(([k, t, ic]) => '<button type="button" data-loan="kind" data-k="' + k + '"' + (f.kind === k ? ' class="on"' : '') + '>' + ICON(ic) + '<span>' + t + '</span></button>').join("") + '</div>' +
+    '<label class="ln-f"><span>Nom du crédit</span><span class="ln-in"><input data-lf="name" maxlength="40" autocomplete="off" value="' + esc(f.name || "") + '" placeholder="' + (f.kind === "immo" ? "Ex. Appartement" : f.kind === "auto" ? "Ex. Voiture" : "Ex. Prêt travaux") + '"></span></label>' +
+    '<label class="ln-f"><span>Banque</span><span class="ln-in"><select data-lf="bank"><option value="">Choisir…</option>' + bl.map(b => '<option value="' + esc(b.id) + '"' + (f.bank === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>').join("") + '</select></span></label>' +
+    '<div class="ln-2">' + inp("principal", "Montant emprunté", "0", "€") + inp("rate", "Taux annuel", "0", "%") + '</div>' +
+    '<div class="ln-2">' + inp("months", "Durée", "240", "mois", "numeric") + '<label class="ln-f"><span>1re mensualité</span><span class="ln-in"><input type="month" data-lf="start" value="' + esc(f.start || thisMonth) + '"></span></label></div>' +
+    '<div class="ln-2">' + inp("monthly", "Mensualité", calc ? show(Math.round(calc * 100) / 100) : "0", "€") + inp("insurance", "Assurance / mois", "0", "€") + '</div>' +
+    '<p class="ln-hint" id="lnHint">' + (calc ? 'Mensualité calculée : <b>' + money2(Math.round(calc * 100) / 100) + '</b>. Laisse vide pour l\'utiliser, ou mets celle de ton tableau d\'amortissement.' : 'Remplis le montant, le taux et la durée : Robby calcule la mensualité.') + '</p>' +
+    '<p class="ln-err" id="lnErr" hidden></p>' +
+    '<div class="ln-act"><button type="button" class="btn" data-loan="cancel">Annuler</button><button type="button" class="btn primary" data-loan="save">Enregistrer</button></div>' +
+    (isNew ? '' : loanDel === f.id ? '<div class="ln-del"><span>Supprimer ce crédit' + (f.recId ? ' et sa dépense récurrente' : '') + ' ?</span><button type="button" class="btn" data-loan="del-no">Non</button><button type="button" class="btn danger" data-loan="del-yes">Supprimer</button></div>'
+      : '<button type="button" class="linkbtn ln-delbtn" data-loan="del">Supprimer ce crédit</button>') + '</div></div>';
+}
+function saveLoans(next) {
+  loans = next;
+  return setDoc(userRef(), { loans: next, updatedAt: new Date().toISOString() }, { merge: true })
+    .catch(err => notice("Impossible d'enregistrer tes crédits (" + (err && err.code) + ")."));
+}
+function loanRecItem(l, id) { const x = loanStats(l); return { id, name: "Crédit " + (l.name || loanKind(l.kind)[1].toLowerCase()), amount: Math.round((x.m + x.ins) * 100) / 100, group: "fixe", bank: l.bank || "", est: false, from: thisMonth > (l.start || thisMonth) ? thisMonth : l.start, until: x.end, loan: l.id }; }
+mainEl.addEventListener("input", e => {
+  const t = e.target.closest("[data-lf]"); if (!t || !loanEdit) return;
+  loanEdit[t.dataset.lf] = t.value;
+  if (["principal", "rate", "months"].includes(t.dataset.lf)) {
+    const c = Math.round(loanCalcMonthly(parse(loanEdit.principal), parse(loanEdit.rate), Math.round(parse(loanEdit.months))) * 100) / 100;
+    const mi = mainEl.querySelector('[data-lf="monthly"]'); if (mi) mi.placeholder = c ? show(c) : "0";
+    const h = $("#lnHint"); if (h) h.innerHTML = c ? 'Mensualité calculée : <b>' + money2(c) + '</b>. Laisse vide pour l\'utiliser, ou mets celle de ton tableau d\'amortissement.' : 'Remplis le montant, le taux et la durée : Robby calcule la mensualité.';
+  }
+});
+mainEl.addEventListener("change", e => { const t = e.target.closest("[data-lf]"); if (t && loanEdit) loanEdit[t.dataset.lf] = t.value; });
+mainEl.addEventListener("click", e => {
+  const b = e.target.closest("[data-loan]"); if (!b || page !== "credits") return;
+  const a = b.dataset.loan, l = loans.find(x => x.id === b.dataset.id);
+  if (a === "new") { loanEdit = { id: uid(), kind: "immo", name: "", bank: "", principal: "", rate: "", months: "", start: thisMonth, monthly: "", insurance: "" }; loanDel = null; render(); window.scrollTo(0, 0); return; }
+  if (a === "edit" && l) { loanEdit = Object.assign({}, l, { principal: show(parse(l.principal)), rate: show(parse(l.rate)), months: String(l.months || ""), monthly: show(parse(l.monthly)), insurance: show(parse(l.insurance)) }); loanDel = null; render(); window.scrollTo(0, 0); return; }
+  if (a === "kind" && loanEdit) { loanEdit.kind = b.dataset.k; mainEl.querySelectorAll(".ln-kinds button").forEach(x => x.classList.toggle("on", x === b)); return; }
+  if (a === "cancel") { loanEdit = null; loanDel = null; render(); return; }
+  if (a === "del") { loanDel = loanEdit && loanEdit.id; render(); return; }
+  if (a === "del-no") { loanDel = null; render(); return; }
+  if (a === "del-yes" && loanEdit) { const id = loanEdit.id, old = loans.find(x => x.id === id); loanEdit = null; loanDel = null;
+    if (old && old.recId) saveRecurring(recurring.filter(r => r.id !== old.recId));
+    saveLoans(loans.filter(x => x.id !== id)).then(() => setSync("Crédit supprimé")); render(); return; }
+  if (a === "save" && loanEdit) {
+    const f = loanEdit, err = $("#lnErr"), P = parse(f.principal), n = Math.round(parse(f.months));
+    const bad = !P ? "Indique le montant emprunté." : !n ? "Indique la durée du crédit, en mois." : parse(f.rate) < 0 || parse(f.rate) > 30 ? "Le taux doit être entre 0 et 30 %." : !/^\d{4}-\d{2}$/.test(f.start || "") ? "Choisis le mois de la première mensualité." : "";
+    if (bad) { err.textContent = bad; err.hidden = false; return; }
+    const item = { id: f.id, kind: f.kind || "autre", name: String(f.name || "").trim().slice(0, 40), bank: f.bank || "", principal: P, rate: parse(f.rate), months: n, start: f.start, monthly: parse(f.monthly), insurance: parse(f.insurance), recId: f.recId || "" };
+    const next = loans.some(x => x.id === item.id) ? loans.map(x => x.id === item.id ? item : x) : loans.concat([item]);
+    if (item.recId && recurring.some(r => r.id === item.recId)) saveRecurring(recurring.map(r => r.id === item.recId ? Object.assign({}, r, loanRecItem(item, r.id)) : r));
+    loanEdit = null; saveLoans(next).then(() => setSync("Crédit enregistré")); render(); return; }
+  if (a === "rec" && l) { const rid = uid(); saveRecurring(recurring.concat([loanRecItem(l, rid)])); saveLoans(loans.map(x => x.id === l.id ? Object.assign({}, x, { recId: rid }) : x)).then(() => setSync("Ajouté aux dépenses récurrentes")); render(); return; }
+  if (a === "unrec" && l) { saveRecurring(recurring.filter(r => r.id !== l.recId)); saveLoans(loans.map(x => x.id === l.id ? Object.assign({}, x, { recId: "" }) : x)); render(); return; }
+});
 mainEl.addEventListener("click", e => {
   const b = e.target.closest("[data-home]"); if (!b || page !== "accueil") return;
   const a = b.dataset.home;
@@ -3265,7 +3397,7 @@ function runThink(done) {
 }
 
 /* ---------- Objectifs (coming soon) ---------- */
-const PAGES = ["accueil", "finances", "objectifs", "voyages", "rapports", "reglages", "trophees", "compte"];
+const PAGES = ["accueil", "finances", "objectifs", "voyages", "rapports", "credits", "reglages", "trophees", "compte"];
 function goalsSoonView() {
   return '<div class="soon card"><span class="soon-ic">' + ICON("piggy") + '</span><span class="soon-tag">Pas encore disponible</span><h2>Objectifs</h2>' +
     '<p>Bientôt, tu pourras créer tes objectifs : un voyage, un apport, un nouvel ordinateur… Robby calculera combien mettre de côté chaque mois et l\'ajoutera à tes budgets.</p></div>';
