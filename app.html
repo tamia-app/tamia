@@ -1215,7 +1215,7 @@ body { background: var(--page-bg); }
   :root:not([data-theme="light"]) .hm-next { background: linear-gradient(160deg,#3d2385 0%,#23144c 100%); border-color: #4b3393; color: #f5f1ff; }
   :root:not([data-theme="light"]) .hm-next .hm-nl { color: #c9bdf0; }
   :root:not([data-theme="light"]) .hm-kick { color: #ffb547; }
-  :root:not([data-theme="light"]) .rm-bub { background: rgba(167,139,250,.14); border-color: rgba(167,139,250,.3); }
+  :root:not([data-theme="light"]) .rm-top { }
   :root:not([data-theme="light"]) .strip { background: linear-gradient(160deg,#2c1a5e,#1f1242); }
   :root:not([data-theme="light"]) .soon-tag { background: #3a2370; color: #d9caff; }
   :root:not([data-theme="light"]) .subnav .tabs a[aria-current="page"] { background: linear-gradient(135deg,rgba(155,109,255,.35),rgba(109,61,240,.3)); color: #e6dcff; }
@@ -1227,7 +1227,7 @@ body { background: var(--page-bg); }
 :root[data-theme="dark"] .hm-next { background: linear-gradient(160deg,#3d2385 0%,#23144c 100%); border-color: #4b3393; color: #f5f1ff; }
   :root[data-theme="dark"] .hm-next .hm-nl { color: #c9bdf0; }
 :root[data-theme="dark"] .hm-kick { color: #ffb547; }
-:root[data-theme="dark"] .rm-bub { background: rgba(167,139,250,.14); border-color: rgba(167,139,250,.3); }
+:root[data-theme="dark"] .rm-top { }
 :root[data-theme="dark"] .strip { background: linear-gradient(160deg,#2c1a5e,#1f1242); }
 :root[data-theme="dark"] .soon-tag { background: #3a2370; color: #d9caff; }
 :root[data-theme="dark"] .subnav .tabs a[aria-current="page"] { background: linear-gradient(135deg,rgba(155,109,255,.35),rgba(109,61,240,.3)); color: #e6dcff; }
@@ -1243,13 +1243,14 @@ body { background: var(--page-bg); }
 .rm-brand { margin-right: auto; font-size: 1.2rem; display: flex; align-items: center; }
 .rm-brand img.logo { width: 38px; height: 38px; border-radius: 11px; margin-right: 10px; }
 /* mascotte : carte d'accueil */
-.rm-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin: 12px -6px -21px 0; }
-.rm-row img { height: 128px; width: auto; display: block; flex: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,.25)); }
-.rm-bub { align-self: center; background: #f3edff; border: 1px solid #e3d7ff; color: inherit; border-radius: 16px 16px 16px 4px; padding: 10px 13px; font-size: .84rem; line-height: 1.35; font-weight: 600; max-width: 215px; }
-.rm-bub small { display: block; font-weight: 500; opacity: .6; font-size: .75rem; margin-top: 2px; }
+.rm-top { margin-top: -6px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0 -20px -16px 0; }
+.rm-txt { display: flex; flex-direction: column; gap: 6px; align-self: start; padding-bottom: 14px; }
+.rm-img { height: 168px; width: auto; display: block; margin-left: 2px; pointer-events: none; }
+.hm-next .hm-go { z-index: 1; }
+@media (max-width: 359px) { .rm-img { height: 140px; } }
 /* mascotte : bannière Voyages */
 .v-hero { min-height: 190px; height: auto; background: linear-gradient(160deg,#7c4dff 0%,#3d2385 100%); border-color: #5a3dad; }
-.rm-hero { position: absolute; right: 0; bottom: 0; height: 100%; width: 62%; object-fit: cover; object-position: 60% 40%; -webkit-mask-image: linear-gradient(to right,transparent,#000 40%); mask-image: linear-gradient(to right,transparent,#000 40%); }
+.rm-hero { position: absolute; right: 4px; bottom: 0; height: 94%; width: auto; pointer-events: none; }
 .vh-txt span { color: #ffd27a; }
 /* Voyages : toujours sombre, en violet */
 body[data-page="voyages"] { background: radial-gradient(120% 55% at 50% 0%,#2b1859 0%,#150c2c 62%) #150c2c; }
@@ -3026,10 +3027,6 @@ function homeView() {
     else { kick = inDays(dayOf(M, 25)); head = "Bilan de " + mn; line = "Disponible dès le " + when(dayOf(M, 25)) + ". D'ici là, suis ton budget."; cta = ["go", "Voir mon budget"]; }
   }
   const happy = cta[1] === "Voir mon budget";
-  const bub = happy ? ["Budget validé, bien joué ! ✨", "Je veille sur tes enveloppes."]
-    : cta[0] === "bilan" ? ["On fait le point ensemble ? 🔍", "— Robby"]
-    : /^Valide/.test(head) ? ["Plus qu'un coup d'œil et on attaque " + monthName(M) + " ! 💪", "— Robby"]
-    : ["Deux minutes et ton mois est calé ! 🗓️", "— Robby"];
   // projects
   loadDest();
   const trips = recurring.filter(r => r.trip);
@@ -3041,9 +3038,9 @@ function homeView() {
     '<div class="hm-head"><span class="brand rm-brand"><img class="logo" src="img/robby-logo.webp" alt="" width="38" height="38"><span class="bn">Robby\'s <i>Money</i></span></span>' +
       '<button type="button" class="rep-btn hm-rb" data-home="search" aria-label="Rechercher">' + ICON("search") + '</button><a class="rep-btn hm-rb" href="#rapports" aria-label="Voir les rapports">' + ICON("trend") + '</a></div>' +
     (hasBudget(cur) && spendEnvs(cur).length ? '<button type="button" class="hm-field" data-home="expense"><span>Ajouter une dépense…</span><i aria-hidden="true">+</i></button>' : '') +
-    '<div class="hm-next"><span class="hm-lbl hm-kick">Prochaine étape · ' + esc(kick) + '</span><b class="hm-nt">' + esc(head) + '</b><span class="hm-nl">' + esc(line) + '</span>' +
-      '<button type="button" class="hm-go" data-home="' + cta[0] + '" data-month="' + M + '">' + esc(cta[1]) + '</button>' +
-      '<div class="rm-row"><div class="rm-bub">' + esc(bub[0]) + '<small>' + esc(bub[1]) + '</small></div><img src="img/robby-' + (happy ? 'fier' : 'motive') + '.webp" alt="" width="126" height="128"></div></div></div>';
+    '<div class="hm-next"><span class="hm-lbl hm-kick">Prochaine étape · ' + esc(kick) + '</span><div class="rm-top"><div class="rm-txt"><b class="hm-nt">' + esc(head) + '</b><span class="hm-nl">' + esc(line) + '</span></div>' +
+      '<img class="rm-img" src="img/robby-' + (happy ? 'fier' : 'motive') + '.webp" alt=""></div>' +
+      '<button type="button" class="hm-go" data-home="' + cta[0] + '" data-month="' + M + '">' + esc(cta[1]) + '</button></div></div>';
 }
 mainEl.addEventListener("click", e => {
   const b = e.target.closest("[data-home]"); if (!b || page !== "accueil") return;
