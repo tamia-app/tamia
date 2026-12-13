@@ -1450,6 +1450,9 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 .ln-act { display: flex; gap: 8px; } .ln-act .btn { flex: 1; }
 .ln-delbtn { align-self: center; color: #d0472f; font-size: .84rem; }
 .ln-del { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .86rem; font-weight: 600; }
+
+.ts-in { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); font-size: .86rem; color: rgba(255,255,255,.82); }
+.ts-in .ts-l { font-weight: 700; color: #fff; } .ts-in .ts-r { white-space: nowrap; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -3576,8 +3579,7 @@ function tripStripNums(r) {
 function tripSaveCard(r) {
   const t = r.trip, part = tripPart(t), got = Math.min(vsavedFor(r), part), left = Math.max(0, part - got);
   const txt = left > 0 ? (r.ready ? 'Reste ' + money(left) + ' à mettre de côté' : money(r.amount) + ' par mois jusqu\'en ' + esc(monthName(t.month))) : 'Épargne complète';
-  return '<div class="vg ts-min"><div class="ts-row"><span class="ts-l">' + txt + '</span><span class="ts-r">' + money(got) + ' / ' + money(part) + '</span></div>' +
-    '<div class="ts-bar"><i style="width:' + (part ? got / part * 100 : 0) + '%"></i></div></div>';
+  return '<div class="ts-in"><span class="ts-l">' + txt + '</span><span class="ts-r">' + money(got) + ' / ' + money(part) + '</span></div>';
 }
 function tripStripUpdate(r) {
   const n = tripStripNums(r), q = s => mainEl.querySelector(s);
@@ -3634,8 +3636,7 @@ function tripBudgetView() {
     '<div class="card strip tb-fin"><div class="strip-row"><div class="cell"><label class="eyebrow" for="tbBudget">Budget du voyage</label><div class="income-field"><input id="tbBudget" class="tb-income" data-tb="budget" inputmode="decimal" autocomplete="off" value="' + (n.b ? vnum(n.b) : '') + '" placeholder="0"><span>€</span></div></div>' +
       '<div class="cell"><span class="eyebrow">Réparti</span><span class="val num" id="tbTot">' + money(n.tot) + '</span></div>' +
       '<div class="cell remain" id="tbRestC" data-state="' + (n.rest < 0 ? 'bad' : n.rest > 0 ? 'warn' : 'ok') + '"><span class="eyebrow" id="tbRestL">' + (n.rest < 0 ? 'Au-delà du budget' : 'Reste à répartir') + '</span><span class="val num" id="tbRest">' + money(Math.abs(n.rest)) + '</span></div></div>' +
-      '<div class="bar" id="tbBar">' + n.bar + '</div></div>' +
-    '<div id="tbSave">' + tripSaveCard(r) + '</div>' +
+      '<div class="bar" id="tbBar">' + n.bar + '</div><div id="tbSave">' + tripSaveCard(r) + '</div></div>' +
     TCATS.map(c => { const L = env.filter(e => e.cat === c.id);
       return '<div class="card group tb-fgrp"><div class="group-head"><span class="sw" style="background:' + c.color + '"></span><h2>' + esc(c.label) + '</h2><span class="tot num" data-tbc="' + c.id + '">' + money(L.reduce((a, e) => a + (e.amount || 0), 0)) + '</span></div>' +
         (L.length ? '' : '<div class="empty-group">Aucune enveloppe dans cette catégorie.</div>') +
