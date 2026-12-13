@@ -1464,11 +1464,14 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 .voy .tb-del.ask div { display: flex; gap: 8px; }
 .voy .tb-del.ask .tb-delbtn { margin: 0; flex: 1; background: #d0472f; color: #fff; border-color: #d0472f; }
 .voy .tb-cancel { flex: 1; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.row.mrow.hasic { grid-template-columns: 34px minmax(0, 1fr) auto auto; column-gap: 12px; }
+.row.mrow.hasic { grid-template-columns: 34px minmax(0, 1fr) auto auto; column-gap: 10px; } .row.mrow.hasic .mval { min-width: 3.2rem; }
 
 /* budget voyage clair : fond des icônes comme dans Finances */
 :root[data-theme="light"] .voy .xp-ic, :root[data-theme="light"] .voy .xs-pi { background: #f3f2f1; }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .voy .xp-ic, :root:not([data-theme="dark"]) .voy .xs-pi { background: #f3f2f1; } }
+
+/* lignes d'enveloppes : banque dans une pastille */
+.mrow .mbadge:not(.none) { padding: 4px 8px; gap: 5px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface, #fff); color: var(--ink); font-size: .74rem; }
 </style>
 </head>
 <body>
@@ -3285,7 +3288,7 @@ function homeView() {
     '<div class="rm-chips">' + quickEnvs(envs).map(e => '<button type="button" data-home="expense" data-env="' + esc(e.id) + '"><span>' + esc(e.name || "Sans nom") + '</span></button>').join("") + '</div></div>' : '';
   return '<div class="home">' +
     '<div class="hm-next"><span class="hm-lbl hm-kick">Prochaine étape · ' + esc(kick) + '</span><div class="rm-top"><div class="rm-txt"><b class="hm-nt">' + esc(head) + '</b><span class="hm-nl">' + esc(line) + '</span></div>' +
-      '<img class="rm-img" src="img/robby-' + (happy ? 'fier' : 'motive') + '.webp?v=2" alt=""></div>' +
+      '<img class="rm-img" src="img/robby-' + (happy ? 'fier' : 'motive') + '.webp?v=5" alt=""></div>' +
       '<button type="button" class="hm-go" data-home="' + cta[0] + '" data-month="' + M + '">' + esc(cta[1]) + '</button></div>' + addHtml + tripHtml + '</div>';
 }
 /* ---------- crédits ---------- */
