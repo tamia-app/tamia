@@ -1395,6 +1395,24 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 .rm-top { margin: -6px 0 -14px 0 !important; }
 .rm-img { -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); margin-right: -4px; }
 .v-hero, :root .v-hero { border: 0 !important; }
+
+/* ---------- thème clair : couleurs unies, sans dégradé ---------- */
+:root[data-theme="light"] .hm-next{background:#fbfbfa!important;background-image:none!important}
+:root[data-theme="light"] .hm-go,:root[data-theme="light"] .btn.primary,:root[data-theme="light"] .validbox .btn.primary,:root[data-theme="light"] #mini .btn.primary,:root[data-theme="light"] .voy .btn.primary{background:#484848!important;background-image:none!important}
+:root[data-theme="light"] .strip{background:#424242!important;background-image:none!important}
+:root[data-theme="light"] .v-hero{background:#3a3a3a!important;background-image:none!important}
+:root[data-theme="light"] .rm-plus,:root[data-theme="light"] .xp-add{background:#ffb740!important;background-image:none!important}
+:root[data-theme="light"] .v-top .v-proj-btn{background:#efefee!important;background-image:none!important}
+:root[data-theme="light"] body[data-page="voyages"] .subnav .tabs a[aria-current="page"],:root[data-theme="light"] .subnav .tabs a[aria-current="page"]{background-image:none!important}
+@media (prefers-color-scheme: light){
+:root:not([data-theme="dark"]) .hm-next{background:#fbfbfa!important;background-image:none!important}
+:root:not([data-theme="dark"]) .hm-go,:root:not([data-theme="dark"]) .btn.primary,:root:not([data-theme="dark"]) .validbox .btn.primary,:root:not([data-theme="dark"]) #mini .btn.primary,:root:not([data-theme="dark"]) .voy .btn.primary{background:#484848!important;background-image:none!important}
+:root:not([data-theme="dark"]) .strip{background:#424242!important;background-image:none!important}
+:root:not([data-theme="dark"]) .v-hero{background:#3a3a3a!important;background-image:none!important}
+:root:not([data-theme="dark"]) .rm-plus,:root:not([data-theme="dark"]) .xp-add{background:#ffb740!important;background-image:none!important}
+:root:not([data-theme="dark"]) .v-top .v-proj-btn{background:#efefee!important;background-image:none!important}
+:root:not([data-theme="dark"]) body[data-page="voyages"] .subnav .tabs a[aria-current="page"],:root:not([data-theme="dark"]) .subnav .tabs a[aria-current="page"]{background-image:none!important}
+}
 </style>
 </head>
 <body>
@@ -2834,6 +2852,15 @@ function flush() {
   });
 }
 // every envelope needs an id so it can be opened; older or imported ones may lack it
+// Sépare l'ancienne enveloppe « Sorties & restaurants » en « Restaurants » + « Sorties » (mois en cours et suivants)
+function splitOuting(id, m) {
+  if (!m || !Array.isArray(m.envelopes) || id < thisMonth) return false;
+  const i = m.envelopes.findIndex(e => e && !e.trip && /sortie/.test(vnorm(e.name || "")) && /restau|resto/.test(vnorm(e.name || "")));
+  if (i < 0) return false;
+  const e = m.envelopes[i], tot = Number(e.amount) || 0, resto = Math.round(tot * 0.6), sortie = Math.round((tot - resto) * 100) / 100;
+  m.envelopes.splice(i, 1, Object.assign({}, e, { name: "Restaurants", amount: resto }), { id: uid(), name: "Sorties", group: e.group, bank: e.bank, amount: sortie });
+  return true;
+}
 function fixEnvIds(m) {
   if (m && Array.isArray(m.envelopes)) {
     const seen = new Set();
@@ -2887,7 +2914,11 @@ function startListeners() {
   }, err => notice("Impossible de charger ton profil (" + err.code + "). Recharge la page.")));
   unsubs.push(onSnapshot(monthsCol(), snap => {
     const next = {};
-    snap.docs.forEach(d => { if (isMonthId(d.id)) next[d.id] = fixEnvIds(d.data()); });
+    snap.docs.forEach(d => { if (isMonthId(d.id)) {
+      const m = fixEnvIds(d.data());
+      if (!(dirty && d.id === current) && splitOuting(d.id, m)) setDoc(doc(monthsCol(), d.id), { envelopes: m.envelopes, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+      next[d.id] = m;
+    } });
     if (dirty && work) next[current] = clone(work);
     const first = !loaded;
     months = next; loaded = true;
