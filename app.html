@@ -1021,7 +1021,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: rgb
 .v-hero { position: relative; height: 180px; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,.09); background: linear-gradient(180deg, #2a1d12 0%, #3a2613 55%, #1b1b1a 100%); margin-bottom: 4px; }
 .vh-txt { position: absolute; left: 18px; top: 16px; } .vh-txt span { display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: #f2c48a; } .vh-txt b { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; letter-spacing: -.035em; color: #f2f2ef; }
 .v-kick { margin: 8px 4px -8px; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: #b9c3d6; }
-.v-start { display: flex; flex-direction: column; gap: 8px; }
+.v-start { display: flex; flex-direction: column; gap: 10px; }
 .voy .v-sl { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; border-radius: 18px; padding: 13px 16px; text-align: left; font: inherit; cursor: pointer; }
 .voy .v-sl.star { background: rgba(8,8,8,.78); border-color: #3a3a37; }
 .v-sl b { display: block; font-family: var(--font-display); font-size: 1.02rem; letter-spacing: -.01em; } .v-sl small { display: block; color: var(--muted); font-size: .8rem; }
@@ -1262,7 +1262,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 .rm-add { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 12px 28px -20px rgba(30,30,30,.4); }
 .rm-addb { display: flex; align-items: center; gap: 14px; background: none; border: none; padding: 0; text-align: left; color: var(--ink); }
 .rm-addb b { display: block; font-family: var(--font-display); font-size: 1.08rem; } .rm-addb small { color: var(--muted); font-size: .8rem; }
-.rm-plus { width: 52px; height: 52px; flex: none; border-radius: 17px; background: linear-gradient(135deg,#ffc85a,#ffa726); color: #3b2300; display: grid; place-items: center; font: 800 1.9rem/1 var(--font-display); box-shadow: 0 10px 20px -10px rgba(255,167,38,.9); }
+.rm-plus { width: 52px; height: 52px; flex: none; border-radius: 17px; background: linear-gradient(135deg,#ffc85a,#ffa726); color: #3b2300; display: grid; place-items: center; font: 800 1.9rem/1 var(--font-display); box-shadow: none; }
 .rm-chips { display: flex; gap: 7px; }
 .rm-chips button { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; border: none; border-radius: 99px; padding: 9px 6px; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: .78rem; }
 .rm-chips button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rm-chips .ico { width: 16px; height: 16px; flex: none; }
@@ -2296,6 +2296,14 @@ const ENV_ICONS = [[/courses|supermarch|aliment|epicer|marche|drive/, "bag"], [/
   [/loyer|logement|immo|copro|charges/, "home"], [/netflix|spotify|abonnement|disney|prime|canal|youtube|apple|deezer|icloud|streaming/, "loop"], [/electric|edf|engie|eau|gaz|internet|box|telephone|forfait|mobile|facture|assurance|impot|banque|frais/, "receipt"],
   [/sante|pharma|medecin|mutuelle|dentiste|optique/, "pill"], [/voyage|vacances|avion|week/, "plane"], [/meuble|maison|deco|bricol/, "couch"], [/vetement|shopping|habit|chaussure/, "bag"], [/epargne|livret|placement/, "coins"], [/animal|chat|chien|veto/, "sprout"], [/enfant|creche|ecole|nounou/, "family"]];
 const GROUP_ICON = { courant: "bag", plaisir: "party", imprevu: "question", fixe: "home", abonnement: "loop", projets: "target", epargne: "coins" };
+function quickEnvs(envs) {
+  const L = envs.filter(e => !e.trip), out = [];
+  for (const re of [/courses|supermarch|aliment|epicer|drive/, /essence|carbur|plein|voiture|auto|peage|parking/, /restau|resto|cantine|dejeuner|diner|repas/]) {
+    const e = L.find(x => !out.includes(x) && re.test(vnorm(x.name || ""))); if (e) out.push(e);
+  }
+  for (const e of L) { if (out.length >= 3) break; if (!out.includes(e) && !/coiff|sante|medec|pharma|docteur/.test(vnorm(e.name || ""))) out.push(e); }
+  return out.slice(0, 3);
+}
 function envIcon(e) { if (!e) return "receipt"; if (e.trip) return "plane"; const n = vnorm(e.name || ""); const hit = ENV_ICONS.find(([re]) => re.test(n)); return hit ? hit[1] : GROUP_ICON[groupOf(e.group).id] || "wallet"; }
 const envLeft = (month, env, skipId, extra) => { const spent = expOf(month).filter(x => x.env === env.id && x.id !== skipId).reduce((a, x) => a + (x.amount || 0), 0); return (env.amount || 0) - spent - (extra || 0); };
 function saveExpenses(id, list) {
@@ -3172,7 +3180,7 @@ function homeView() {
   }).join("");
   const envs = hasBudget(cur) ? spendEnvs(cur) : [];
   const addHtml = envs.length ? '<div class="rm-add"><button type="button" class="rm-addb" data-home="expense"><span class="rm-plus" aria-hidden="true">+</span><span><b>Ajouter une dépense</b><small>Robby la range dans la bonne enveloppe</small></span></button>' +
-    '<div class="rm-chips">' + envs.slice(0, 3).map(e => '<button type="button" data-home="expense" data-env="' + esc(e.id) + '">' + ICON(envIcon(e)) + '<span>' + esc(e.name || "Sans nom") + '</span></button>').join("") + '</div></div>' : '';
+    '<div class="rm-chips">' + quickEnvs(envs).map(e => '<button type="button" data-home="expense" data-env="' + esc(e.id) + '">' + ICON(envIcon(e)) + '<span>' + esc(e.name || "Sans nom") + '</span></button>').join("") + '</div></div>' : '';
   return '<div class="home">' +
     '<div class="hm-head">' +
       '<button type="button" class="rep-btn hm-rb" data-home="search" aria-label="Rechercher">' + ICON("search") + '</button><a class="rep-btn hm-rb" href="#rapports" aria-label="Voir les rapports">' + ICON("trend") + '</a></div>' +
