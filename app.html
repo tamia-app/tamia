@@ -1453,6 +1453,8 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 
 .ts-in { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); font-size: .86rem; color: rgba(255,255,255,.82); }
 .ts-in .ts-l { font-weight: 700; color: #fff; } .ts-in .ts-r { white-space: nowrap; font-weight: 600; }
+
+.vh-map { display: block; position: absolute; left: -30px; top: -10px; width: calc(100% + 70px); height: calc(100% + 20px); max-width: none; object-fit: cover; object-position: center 40%; background: none !important; opacity: .16; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -3674,7 +3676,7 @@ function voyView() {
   if (voy.step === "tbudget") return tripBudgetView();
   if (voy.step === "tinfo") { const r = tripOf(); if (!r) { voy = VOY0(); return voyView(); } return '<div class="voy">' + vtop('Informations') + tripInfosHtml(r) + '</div>'; }
   if (voy.step === "home") {
-    return '<div class="voy"><div class="v-hero" aria-hidden="false"><span class="vh-map" aria-hidden="true"></span><img class="rm-hero" src="img/robby-voyage.webp?v=4" alt=""><div class="vh-txt"><span>Nouveau voyage</span><b>Où part-on ?</b></div></div><div class="v-start">' +
+    return '<div class="voy"><div class="v-hero" aria-hidden="false"><img class="vh-map" src="img/carte-monde.svg?v=2" alt="" aria-hidden="true"><img class="rm-hero" src="img/robby-voyage.webp?v=4" alt=""><div class="vh-txt"><span>Nouveau voyage</span><b>Où part-on ?</b></div></div><div class="v-start">' +
       '<button type="button" class="vg v-sl" data-voy="estimate"><span class="v-ic">' + ICON("plane") + '</span><span><b>Estimer un voyage</b><small>Robby calcule le budget pour toi</small></span><span class="v-arr">›</span></button>' +
       '<button type="button" class="vg v-sl" data-voy="custom"><span class="v-ic">' + ICON("globe") + '</span><span><b>Créer un voyage</b><small>Tu choisis toi-même les montants</small></span><span class="v-arr">›</span></button></div>' +
       vtripsHtml() + '</div>';
