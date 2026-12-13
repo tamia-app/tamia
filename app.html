@@ -2541,7 +2541,7 @@ function financesView() {
     '</div><button class="btn" data-act="goal-hide">Masquer</button></div>' : '';
   const mName = label(current).split(" ")[0];
   const vShort = work.validatedAt ? new Date(work.validatedAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }).replace(".", "") : "";
-  const vcard = locked ? '<div class="vcard"><div class="vc-t"><em>' + (work.bilan ? 'Bilan fait' : 'Budget validé') + (vShort ? ' · ' + esc(vShort) : '') + '</em><b>' + esc(mName) + ' est bouclé&nbsp;!</b><span>' + (work.bilan ? 'Le mois est clôturé, bravo.' : 'Chaque euro a sa place. Je surveille tes dépenses jusqu\'au bilan.') + '</span></div><img src="img/robby-fier.webp?v=5" alt=""></div>' : '';
+  const vcard = locked ? '<div class="vcard"><div class="vc-t"><em>' + (work.bilan ? 'Bilan fait' : 'Budget validé') + (vShort ? ' · ' + esc(vShort) : '') + '</em><b>' + esc(mName) + ' est bouclé&nbsp;!</b><span>' + (work.bilan ? 'Le mois est clôturé, bravo.' : 'Chaque euro a sa place. Je surveille tes dépenses jusqu\'au bilan.') + '</span></div><img src="img/robby-valide.webp?v=1" alt=""></div>' : '';
   let html = '<div class="' + (locked ? 'locked' : '') + '" style="display:flex;flex-direction:column;gap:16px">' + banner + vcard +
     '<div class="card strip"><div class="strip-top"><div class="strip-row">' +
       '<div class="cell"><label for="income" class="eyebrow">Montant à répartir</label><div class="income-field"><input id="income" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(show(work.income)) + '"><span>€</span></div></div>' +
