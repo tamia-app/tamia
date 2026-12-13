@@ -1700,11 +1700,17 @@ function buildTailored(income, a) {
   const prioName = goal.prio;
   const prio = (tight ? gen.find(e => e.name === "Imprévus") : null) || gen.find(e => e.name === prioName) || gen.find(e => e.group === "epargne") || gen[0];
   if (prio) prio.amount = Math.round((prio.amount + (rest - used)) * 100) / 100;
+  const so = gen.findIndex(e => e.name === "Sorties & restaurants");
+  if (so >= 0) {
+    const tot = gen[so].amount, share = a.meals === "out" ? 0.7 : a.meals === "cook" ? 0.45 : 0.6;
+    const resto = Math.round(tot * share), sortie = Math.round((tot - resto) * 100) / 100;
+    gen.splice(so, 1, ...[{ name: "Restaurants", group: "plaisir", amount: resto }, { name: "Sorties", group: "plaisir", amount: sortie }].filter(e => e.amount > 0));
+  }
   const order = ["epargne", "fixe", "courant", "plaisir", "projets", "imprevu"];
   gen.sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group));
   const envs = fixed.concat(house ? [house] : [], exc, proj ? [proj] : [], gen.map(e => ({ id: uid(), name: e.name, group: e.group, bank: lastBankFor(e.name), amount: Math.max(0, e.amount) })));
   const saving = envs.filter(e => e.group === "epargne").reduce((x, e) => x + e.amount, 0);
-  const amt = n => { const e = envs.find(x => x.name === n); return e ? e.amount : 0; };
+  const amt = n => n === "Sorties & restaurants" ? amt("Restaurants") + amt("Sorties") : (e => e ? e.amount : 0)(envs.find(x => x.name === n));
   // 5. explanation, built from the answers
   const parts = [];
   const who = home === "parents" ? "Chez tes parents"
@@ -1743,7 +1749,7 @@ const TEMPLATE = [
   ["Loyer", "fixe"], ["Factures", "fixe"], ["Transport", "fixe"],
   ["Téléphone & internet", "abonnement"], ["Streaming & musique", "abonnement"],
   ["Courses", "courant"], ["Santé", "courant"],
-  ["Sorties & restaurants", "plaisir"], ["Shopping", "plaisir"], ["Vacances", "plaisir"],
+  ["Restaurants", "plaisir"], ["Sorties", "plaisir"], ["Shopping", "plaisir"], ["Vacances", "plaisir"],
   ["Imprévus", "imprevu"]
 ];
 const SUGGESTED_BANKS = ["Revolut", "Boursorama", "BNP Paribas", "Crédit Agricole", "Société Générale", "LCL", "Caisse d'Épargne", "La Banque Postale", "Crédit Mutuel", "CIC", "Banque Populaire", "Fortuneo", "Hello bank!", "N26"];
@@ -2298,7 +2304,7 @@ const ENV_ICONS = [[/courses|supermarch|aliment|epicer|marche|drive/, "bag"], [/
 const GROUP_ICON = { courant: "bag", plaisir: "party", imprevu: "question", fixe: "home", abonnement: "loop", projets: "target", epargne: "coins" };
 function quickEnvs(envs) {
   const L = envs.filter(e => !e.trip), out = [];
-  for (const re of [/courses|supermarch|aliment|epicer|drive/, /essence|carbur|plein|voiture|auto|peage|parking/, /restau|resto|cantine|dejeuner|diner|repas/]) {
+  for (const re of [/restau|resto|cantine|dejeuner|diner|repas/, /courses|supermarch|aliment|epicer|drive/, /essence|carbur|plein|voiture|auto|peage|parking/]) {
     const e = L.find(x => !out.includes(x) && re.test(vnorm(x.name || ""))); if (e) out.push(e);
   }
   for (const e of L) { if (out.length >= 3) break; if (!out.includes(e) && !/coiff|sante|medec|pharma|docteur/.test(vnorm(e.name || ""))) out.push(e); }
