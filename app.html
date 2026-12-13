@@ -3222,7 +3222,7 @@ function homeView() {
   }).join("");
   const envs = hasBudget(cur) ? spendEnvs(cur) : [];
   const addHtml = envs.length ? '<div class="rm-add"><button type="button" class="rm-addb" data-home="expense"><span class="rm-plus" aria-hidden="true">+</span><span><b>Ajouter une dépense</b><small>Robby la range dans la bonne enveloppe</small></span></button>' +
-    '<div class="rm-chips">' + quickEnvs(envs).map(e => '<button type="button" data-home="expense" data-env="' + esc(e.id) + '">' + ICON(envIcon(e)) + '<span>' + esc(e.name || "Sans nom") + '</span></button>').join("") + '</div></div>' : '';
+    '<div class="rm-chips">' + quickEnvs(envs).map(e => '<button type="button" data-home="expense" data-env="' + esc(e.id) + '"><span>' + esc(e.name || "Sans nom") + '</span></button>').join("") + '</div></div>' : '';
   return '<div class="home">' +
     '<div class="hm-next"><span class="hm-lbl hm-kick">Prochaine étape · ' + esc(kick) + '</span><div class="rm-top"><div class="rm-txt"><b class="hm-nt">' + esc(head) + '</b><span class="hm-nl">' + esc(line) + '</span></div>' +
       '<img class="rm-img" src="img/robby-' + (happy ? 'fier' : 'motive') + '.webp?v=2" alt=""></div>' +
