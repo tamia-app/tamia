@@ -11,9 +11,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Robby's">
-<link rel="icon" href="favicon-32.png?v=6" sizes="32x32" type="image/png">
-<link rel="shortcut icon" href="favicon.ico?v=6">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
+<link rel="icon" href="favicon-32.png?v=7" sizes="32x32" type="image/png">
+<link rel="shortcut icon" href="favicon.ico?v=7">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1398,7 +1398,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 
 <div id="authView" class="auth-wrap" hidden>
   <div class="card auth">
-    <a class="brand" href="./" style="text-decoration:none;color:inherit"><img class="logo" src="img/robby-logo.webp?v=2" alt="" width="38" height="38"><span class="bn">Robby's <i>Money</i></span></a>
+    <a class="brand" href="./" style="text-decoration:none;color:inherit"><img class="logo" src="img/robby-logo.webp?v=3" alt="" width="38" height="38"><span class="bn">Robby's <i>Money</i></span></a>
     <h1 id="authTitle">Connecte-toi pour retrouver ton budget</h1>
     <p id="authSub">Tes enveloppes sont enregistrées sur ton compte et synchronisées sur tous tes appareils.</p>
     <button class="gbtn" id="googleBtn" type="button">
@@ -1424,7 +1424,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 <div class="app" id="appView" hidden>
   <header class="top">
     <div class="left">
-      <div class="brand"><a href="./"><img class="logo" src="img/robby-logo.webp?v=2" alt="" width="38" height="38"><span class="bn">Robby's <i>Money</i></span></a></div>
+      <div class="brand"><a href="./"><img class="logo" src="img/robby-logo.webp?v=3" alt="" width="38" height="38"><span class="bn">Robby's <i>Money</i></span></a></div>
     </div>
     <div class="hdr-right" hidden>
       <div class="flamewrap">
@@ -3185,7 +3185,7 @@ function homeView() {
     '<div class="hm-head">' +
       '<button type="button" class="rep-btn hm-rb" data-home="search" aria-label="Rechercher">' + ICON("search") + '</button><a class="rep-btn hm-rb" href="#rapports" aria-label="Voir les rapports">' + ICON("trend") + '</a></div>' +
     '<div class="hm-next"><span class="hm-lbl hm-kick">Prochaine étape · ' + esc(kick) + '</span><div class="rm-top"><div class="rm-txt"><b class="hm-nt">' + esc(head) + '</b><span class="hm-nl">' + esc(line) + '</span></div>' +
-      '<img class="rm-img" src="img/robby-' + (happy ? 'fier' : 'motive') + '.webp" alt=""></div>' +
+      '<img class="rm-img" src="img/robby-' + (happy ? 'fier' : 'motive') + '.webp?v=2" alt=""></div>' +
       '<button type="button" class="hm-go" data-home="' + cta[0] + '" data-month="' + M + '">' + esc(cta[1]) + '</button></div>' + addHtml + tripHtml + '</div>';
 }
 mainEl.addEventListener("click", e => {
@@ -3501,7 +3501,7 @@ function voyView() {
   if (voy.step === "tbudget") return tripBudgetView();
   if (voy.step === "tinfo") { const r = tripOf(); if (!r) { voy = VOY0(); return voyView(); } return '<div class="voy">' + vtop('Informations') + tripInfosHtml(r) + '</div>'; }
   if (voy.step === "home") {
-    return '<div class="voy"><div class="v-hero" aria-hidden="false"><span class="vh-map" aria-hidden="true"></span><img class="rm-hero" src="img/robby-voyage.webp?v=3" alt=""><div class="vh-txt"><span>Nouveau voyage</span><b>Où part-on ?</b></div></div><div class="v-start">' +
+    return '<div class="voy"><div class="v-hero" aria-hidden="false"><span class="vh-map" aria-hidden="true"></span><img class="rm-hero" src="img/robby-voyage.webp?v=4" alt=""><div class="vh-txt"><span>Nouveau voyage</span><b>Où part-on ?</b></div></div><div class="v-start">' +
       '<button type="button" class="vg v-sl" data-voy="estimate"><span class="v-ic">' + ICON("plane") + '</span><span><b>Estimer un voyage</b><small>Robby calcule le budget pour toi</small></span><span class="v-arr">›</span></button>' +
       '<button type="button" class="vg v-sl" data-voy="custom"><span class="v-ic">' + ICON("globe") + '</span><span><b>Créer un voyage</b><small>Tu choisis toi-même les montants</small></span><span class="v-arr">›</span></button></div>' +
       vtripsHtml() + '</div>';
