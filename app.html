@@ -1457,13 +1457,13 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 .vh-map { display: block; position: absolute; left: -30px; top: -10px; width: calc(100% + 70px); height: calc(100% + 20px); max-width: none; object-fit: cover; object-position: center 40%; background: none !important; opacity: .16; pointer-events: none; }
 
 /* budget voyage : bouton supprimer */
-.voy .tb-delbtn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 6px; padding: 14px; border-radius: 14px; border: 1px solid rgba(208,71,47,.45); background: rgba(208,71,47,.1); color: #e0583f; font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; }
-.voy .tb-delbtn .ico { width: 18px; height: 18px; }
-.voy .tb-del.ask { margin-top: 6px; padding: 14px; border-radius: 14px; border: 1px solid rgba(208,71,47,.45); background: rgba(208,71,47,.08); text-align: center; }
-.voy .tb-del.ask p { margin: 0 0 10px; font-size: .9rem; }
-.voy .tb-del.ask div { display: flex; gap: 8px; }
-.voy .tb-del.ask .tb-delbtn { margin: 0; flex: 1; background: #d0472f; color: #fff; border-color: #d0472f; }
-.voy .tb-cancel { flex: 1; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.tb-delbtn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 6px; padding: 14px; border-radius: 14px; border: 1px solid rgba(208,71,47,.45); background: rgba(208,71,47,.1); color: #e0583f; font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; }
+.tb-delbtn .ico { width: 18px; height: 18px; }
+.tb-del.ask { margin-top: 6px; padding: 14px; border-radius: 14px; border: 1px solid rgba(208,71,47,.45); background: rgba(208,71,47,.08); text-align: center; }
+.tb-del.ask p { margin: 0 0 10px; font-size: .9rem; }
+.tb-del.ask div { display: flex; gap: 8px; }
+.tb-del.ask .tb-delbtn { margin: 0; flex: 1; background: #d0472f; color: #fff; border-color: #d0472f; }
+.tb-cancel { flex: 1; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .row.mrow.hasic { grid-template-columns: 34px minmax(0, 1fr) auto auto; column-gap: 10px; } .row.mrow.hasic .mval { min-width: 3.2rem; }
 
 /* budget voyage clair : fond des icônes comme dans Finances */
@@ -2620,12 +2620,9 @@ function financesView() {
     list.forEach(e => { html += rowView(e, p, locked); });
     html += '<button class="add" data-act="add" data-group="' + g.id + '">+ Ajouter une enveloppe</button></div>';
   });
-  html += '</div><div class="card notes"><label class="eyebrow" for="note">Notes du mois</label>' +
-    '<textarea id="note" placeholder="Ex. anniversaire le 12, assurance auto à payer…">' + esc(work.note || "") + '</textarea>' +
-    '<div class="danger-zone">' + (confirmDelete
-      ? 'Supprimer définitivement le budget de ' + esc(label(current).toLowerCase()) + ' ? <button class="btn danger" data-act="del-yes">Oui, supprimer</button><button class="btn" data-act="del-no">Annuler</button>'
-      : '<button class="btn danger" data-act="del-ask">Supprimer ce mois</button>') +
-    '</div></div></div>';
+  html += '</div>' + (locked ? '' : confirmDelete
+      ? '<div class="tb-del ask"><p>Supprimer le budget de ' + esc(label(current).toLowerCase()) + ' ? C\'est définitif.</p><div><button type="button" class="tb-delbtn" data-act="del-yes">Oui, supprimer</button><button type="button" class="tb-cancel" data-act="del-no">Annuler</button></div></div>'
+      : '<button type="button" class="tb-delbtn" data-act="del-ask">' + ICON("trash") + 'Supprimer ce budget</button>') + '</div>';
   return html;
 }
 
@@ -3355,12 +3352,12 @@ function homeView() {
   loadDest();
   const trips = recurring.filter(r => r.trip && r.trip.month >= cur).sort((a, b) => a.trip.month.localeCompare(b.trip.month));
   const tripHtml = trips.slice(0, 1).map(r => {
-    const t = r.trip, x = tripInfo(t), got = vsavedFor(r), pc = Math.min(100, Math.max(3, Math.round(got / Math.max(1, t.budget) * 100)));
+    const t = r.trip, x = tripInfo(t), got = vsavedFor(r), part = tripPart(t), pc = Math.min(100, Math.max(3, Math.round(got / Math.max(1, part) * 100)));
     const [ty, tm] = t.month.split("-").map(Number), nm = (ty - now.getFullYear()) * 12 + tm - 1 - now.getMonth();
     const soon = nm <= 0 ? "ce mois-ci" : nm === 1 ? "le mois prochain" : "dans " + nm + " mois";
     const pic = t.dest ? '<img src="img/dest/' + esc(t.dest) + '.webp?v=3" alt="" loading="lazy">' : '';
     return '<a class="rm-trip" href="#voyages" data-home="trip" data-rid="' + esc(r.id) + '" style="--c:' + esc(x.color || "#2d2d2d") + '">' + pic + '<span class="rm-tag">' + esc(soon) + '</span>' +
-      '<span class="rm-tb"><small>' + esc(label(t.month).toUpperCase()) + ' · ' + money(got) + ' SUR ' + money(t.budget) + '</small><b>' + esc(r.name || ("Voyage à " + x.name)) + '</b><span class="rm-pb"><i style="width:' + pc + '%"></i></span></span></a>';
+      '<span class="rm-tb"><small>' + esc(label(t.month).toUpperCase()) + ' · ' + money(got) + ' SUR ' + money(part) + '</small><b>' + esc(r.name || ("Voyage à " + x.name)) + '</b><span class="rm-pb"><i style="width:' + pc + '%"></i></span></span></a>';
   }).join("");
   const envs = hasBudget(cur) ? spendEnvs(cur) : [];
   const addHtml = envs.length ? '<div class="rm-add"><button type="button" class="rm-addb" data-home="expense"><span class="rm-plus" aria-hidden="true">+</span><span><b>Ajouter une dépense</b><small>Robby la range dans la bonne enveloppe</small></span></button>' +
