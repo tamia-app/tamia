@@ -6,14 +6,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Robby's Money</title>
 <meta name="description" content="Robby's Money, ton petit agent de poche pour planifier ton budget du mois par enveloppes.">
-<meta name="theme-color" content="#150c2c">
+<meta name="theme-color" content="#1e1c1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Robby's">
-<link rel="icon" href="favicon-32.png?v=5" sizes="32x32" type="image/png">
-<link rel="shortcut icon" href="favicon.ico?v=5">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
+<link rel="icon" href="favicon-32.png?v=6" sizes="32x32" type="image/png">
+<link rel="shortcut icon" href="favicon.ico?v=6">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,13 +48,13 @@ body { overflow-y: auto; overscroll-behavior-y: none; }
   --g4: #3f8f5f;
   --g5: #e0644f;
   --g6: #8a6a4f;
-  --g7: #9a7bd0;
+  --g7: #ada59e;
   --b1: #121212;
   --b2: #f0a432;
   --b3: #2e4e7e;
   --b4: #e0644f;
   --b5: #3f8f5f;
-  --b6: #9a7bd0;
+  --b6: #ada59e;
   --brand: #f0a432;
   --brand-dark: #a8650f;
   --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
@@ -66,8 +66,8 @@ body { overflow-y: auto; overscroll-behavior-y: none; }
     --bg: #121212; --surface: #1b1b1a; --sunk: #242422; --ink: #f2f2ef; --muted: #a3a39c; --line: #2c2c2a;
     --accent: #f2f2ef; --accent-soft: #2a2a28;
     --ok: #5fcf98; --ok-soft: #15301f; --warn: #f0b75a; --warn-soft: #33270f; --bad: #ff8a80; --bad-soft: #3a1a18;
-    --g1: #f0a432; --g2: #6f94d1; --g3: #7cc0e6; --g4: #5fb67f; --g5: #f07c68; --g6: #b08a68; --g7: #b49cf0;
-    --b1: #f2f2ef; --b2: #f0a432; --b3: #6f94d1; --b4: #f07c68; --b5: #5fb67f; --b6: #b49cf0; --brand: #f0a432; --brand-dark: #f0a432;
+    --g1: #f0a432; --g2: #6f94d1; --g3: #7cc0e6; --g4: #5fb67f; --g5: #f07c68; --g6: #b08a68; --g7: #6d6d6d;
+    --b1: #f2f2ef; --b2: #f0a432; --b3: #6f94d1; --b4: #f07c68; --b5: #5fb67f; --b6: #6d6d6d; --brand: #f0a432; --brand-dark: #f0a432;
     color-scheme: dark;
   }
 }
@@ -75,8 +75,8 @@ body { overflow-y: auto; overscroll-behavior-y: none; }
   --bg: #121212; --surface: #1b1b1a; --sunk: #242422; --ink: #f2f2ef; --muted: #a3a39c; --line: #2c2c2a;
   --accent: #f2f2ef; --accent-soft: #2a2a28;
   --ok: #5fcf98; --ok-soft: #15301f; --warn: #f0b75a; --warn-soft: #33270f; --bad: #ff8a80; --bad-soft: #3a1a18;
-  --g1: #f0a432; --g2: #6f94d1; --g3: #7cc0e6; --g4: #5fb67f; --g5: #f07c68; --g6: #b08a68; --g7: #b49cf0;
-  --b1: #f2f2ef; --b2: #f0a432; --b3: #6f94d1; --b4: #f07c68; --b5: #5fb67f; --b6: #b49cf0; --brand: #f0a432; --brand-dark: #f0a432;
+  --g1: #f0a432; --g2: #6f94d1; --g3: #7cc0e6; --g4: #5fb67f; --g5: #f07c68; --g6: #b08a68; --g7: #6d6d6d;
+  --b1: #f2f2ef; --b2: #f0a432; --b3: #6f94d1; --b4: #f07c68; --b5: #5fb67f; --b6: #6d6d6d; --brand: #f0a432; --brand-dark: #f0a432;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -295,7 +295,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .strip { background: var(--band); border-color: var(--band-line); color: var(--ink);
   --ink: #f2f2ef; --muted: #a3a39c; --line: #3a3a37; --sunk: #2a2a28; --surface: #1f1f1e; --accent: #f2f2ef;
   --ok: #5fcf98; --warn: #f0b75a; --bad: #ff8a80; --b1: #f2f2ef; --b3: #6f94d1;
-  --g2: #6f94d1; --g3: #7cc0e6; --g4: #5fb67f; --g5: #f07c68; --g6: #b08a68; --g7: #b49cf0; }
+  --g2: #6f94d1; --g3: #7cc0e6; --g4: #5fb67f; --g5: #f07c68; --g6: #b08a68; --g7: #6d6d6d; }
 .strip-top { position: relative; }
 .vwrap { position: absolute; top: -6px; right: -8px; }
 .vbadge { width: 24px; height: 24px; border-radius: 50%; border: none; background: #5fcf98; color: #0d3b26; display: grid; place-items: center; padding: 0; }
@@ -1186,47 +1186,47 @@ body[data-page="rapports"] #monthBar { justify-content: flex-start; margin-left:
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* ---------- Robby's Money : thème violet + mascotte ---------- */
-:root { --bg:#f6f2ff; --surface:#ffffff; --sunk:#f0e9ff; --ink:#1e1240; --muted:#6e6290; --line:#e8dffd; --accent:#7c4dff; --accent-soft:#efe7ff; --band:#ffffff; --band-line:#e8dffd; --g1:#ffa726; --g7:#7c4dff; --b6:#7c4dff; --brand:#e8890c; --brand-dark:#c26f05; --money:#7c4dff;
-  --page-bg: radial-gradient(120% 55% at 50% 0%,#e9deff 0%,#f6f2ff 60%) #f6f2ff; }
+:root { --bg:#faf9f9; --surface:#ffffff; --sunk:#f7f6f5; --ink:#2c2926; --muted:#242424; --line:#f2f0ef; --accent:#5b5b5b; --accent-soft:#f6f5f4; --band:#ffffff; --band-line:#f2f0ef; --g1:#ffa726; --g7:#5b5b5b; --b6:#5b5b5b; --brand:#e8890c; --brand-dark:#c26f05; --money:#5b5b5b;
+  --page-bg: radial-gradient(120% 55% at 50% 0%,#f2f1f0 0%,#faf9f9 60%) #faf9f9; }
 body { background: var(--page-bg); }
-.card { border-color: #ebe3fe; }
-.hm-next { background: linear-gradient(160deg,#ffffff 0%,#f1eaff 100%); color: #1e1240; border-color: #e3d7ff; box-shadow: 0 14px 30px -18px rgba(80,40,160,.4); }
+.card { border-color: #f4f3f2; }
+.hm-next { background: linear-gradient(160deg,#ffffff 0%,#f7f6f5 100%); color: #2c2926; border-color: #efeeed; box-shadow: 0 14px 30px -18px rgba(30,30,30,.4); }
 .hm-next .hm-nl { color: var(--muted); }
 .hm-kick { color: #e8890c; }
-.hm-go, .btn.primary, .validbox .btn.primary, #mini .btn.primary, .voy .btn.primary { background: linear-gradient(135deg,#9b6dff,#6d3df0); border-color: transparent; color: #fff; }
-.hm-go { box-shadow: 0 8px 22px -10px rgba(124,77,255,.85); }
-.subnav .tabs a[aria-current="page"] { background: #efe7ff; color: #6d3df0; }
+.hm-go, .btn.primary, .validbox .btn.primary, #mini .btn.primary, .voy .btn.primary { background: linear-gradient(135deg,#646464,#2d2d2d); border-color: transparent; color: #fff; }
+.hm-go { box-shadow: 0 8px 22px -10px rgba(91,91,91,.85); }
+.subnav .tabs a[aria-current="page"] { background: #f6f5f4; color: #2d2d2d; }
 .xp-add { background: linear-gradient(135deg,#ffc85a,#ffa726); }
-.soon-tag { background: #efe7ff; color: #6d3df0; }
-.strip { background: linear-gradient(160deg,#8b5cf6,#5b2fd6); color: #fff; border-color: transparent; --ink: #fff; --muted: rgba(255,255,255,.78); --line: rgba(255,255,255,.22); --sunk: rgba(255,255,255,.16); --surface: rgba(255,255,255,.1); }
+.soon-tag { background: #f6f5f4; color: #2d2d2d; }
+.strip { background: linear-gradient(160deg,#5d5d5d,#272727); color: #fff; border-color: transparent; --ink: #fff; --muted: rgba(255,255,255,.78); --line: rgba(255,255,255,.22); --sunk: rgba(255,255,255,.16); --surface: rgba(255,255,255,.1); }
 .strip .remain b, .strip .remain .num { color: #ffd27a; }
-.menu-panel { background: radial-gradient(120% 55% at 50% 0%,#e9deff 0%,#f6f2ff 60%) #f6f2ff; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#150c2c;--surface:#21143f;--sunk:#2b1b52;--ink:#f5f1ff;--muted:#b4a7d8;--line:#33245c;--accent:#a78bfa;--accent-soft:#2e1e58;--band:#1f1242;--band-line:#3a2a6b;--g1:#ffb547;--g7:#a78bfa;--b6:#a78bfa;--brand:#ffb547;--brand-dark:#ffb547;--money:#a78bfa; --page-bg: radial-gradient(120% 55% at 50% 0%,#2b1859 0%,#150c2c 62%) #150c2c; }
+.menu-panel { background: radial-gradient(120% 55% at 50% 0%,#f2f1f0 0%,#faf9f9 60%) #faf9f9; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#1e1c1a;--surface:#2c2927;--sunk:#3a3633;--ink:#faf9f8;--muted:#c5bfba;--line:#44403c;--accent:#6b6b6b;--accent-soft:#3f3b37;--band:#2d2a27;--band-line:#4f4a46;--g1:#ffb547;--g7:#6b6b6b;--b6:#6b6b6b;--brand:#ffb547;--brand-dark:#ffb547;--money:#6b6b6b; --page-bg: radial-gradient(120% 55% at 50% 0%,#3c3835 0%,#1e1c1a 62%) #1e1c1a; }
   
-  :root:not([data-theme="light"]) .hm-next { background: linear-gradient(160deg,#3d2385 0%,#23144c 100%); border-color: #4b3393; color: #f5f1ff; }
-  :root:not([data-theme="light"]) .hm-next .hm-nl { color: #c9bdf0; }
+  :root:not([data-theme="light"]) .hm-next { background: linear-gradient(160deg,#191919 0%,#33302d 100%); border-color: #1e1e1e; color: #faf9f8; }
+  :root:not([data-theme="light"]) .hm-next .hm-nl { color: #e0dcda; }
   :root:not([data-theme="light"]) .hm-kick { color: #ffb547; }
   :root:not([data-theme="light"]) .rm-top { }
-  :root:not([data-theme="light"]) .strip { background: linear-gradient(160deg,#2c1a5e,#1f1242); }
-  :root:not([data-theme="light"]) .soon-tag { background: #3a2370; color: #d9caff; }
-  :root:not([data-theme="light"]) .subnav .tabs a[aria-current="page"] { background: linear-gradient(135deg,rgba(155,109,255,.35),rgba(109,61,240,.3)); color: #e6dcff; }
-  :root:not([data-theme="light"]) .menu-panel { background: radial-gradient(120% 55% at 50% 0%,#2b1859 0%,#150c2c 62%) #150c2c; }
-  :root:not([data-theme="light"]) .search-res, .search-in, .bil-sheet { background: #21143f; }
+  :root:not([data-theme="light"]) .strip { background: linear-gradient(160deg,#403c38,#2d2a27); }
+  :root:not([data-theme="light"]) .soon-tag { background: #4e4945; color: #eae8e6; }
+  :root:not([data-theme="light"]) .subnav .tabs a[aria-current="page"] { background: linear-gradient(135deg,rgba(100,100,100,.35),rgba(45,45,45,.3)); color: #f1f0ef; }
+  :root:not([data-theme="light"]) .menu-panel { background: radial-gradient(120% 55% at 50% 0%,#3c3835 0%,#1e1c1a 62%) #1e1c1a; }
+  :root:not([data-theme="light"]) .search-res, .search-in, .bil-sheet { background: #2c2927; }
   :root:not([data-theme="light"]) .hm-ink { background: var(--band); border: 1px solid var(--band-line); } }
-:root[data-theme="dark"] { --bg:#150c2c;--surface:#21143f;--sunk:#2b1b52;--ink:#f5f1ff;--muted:#b4a7d8;--line:#33245c;--accent:#a78bfa;--accent-soft:#2e1e58;--band:#1f1242;--band-line:#3a2a6b;--g1:#ffb547;--g7:#a78bfa;--b6:#a78bfa;--brand:#ffb547;--brand-dark:#ffb547;--money:#a78bfa; --page-bg: radial-gradient(120% 55% at 50% 0%,#2b1859 0%,#150c2c 62%) #150c2c; }
+:root[data-theme="dark"] { --bg:#1e1c1a;--surface:#2c2927;--sunk:#3a3633;--ink:#faf9f8;--muted:#c5bfba;--line:#44403c;--accent:#6b6b6b;--accent-soft:#3f3b37;--band:#2d2a27;--band-line:#4f4a46;--g1:#ffb547;--g7:#6b6b6b;--b6:#6b6b6b;--brand:#ffb547;--brand-dark:#ffb547;--money:#6b6b6b; --page-bg: radial-gradient(120% 55% at 50% 0%,#3c3835 0%,#1e1c1a 62%) #1e1c1a; }
 
-:root[data-theme="dark"] .hm-next { background: linear-gradient(160deg,#3d2385 0%,#23144c 100%); border-color: #4b3393; color: #f5f1ff; }
-  :root[data-theme="dark"] .hm-next .hm-nl { color: #c9bdf0; }
+:root[data-theme="dark"] .hm-next { background: linear-gradient(160deg,#191919 0%,#33302d 100%); border-color: #1e1e1e; color: #faf9f8; }
+  :root[data-theme="dark"] .hm-next .hm-nl { color: #e0dcda; }
 :root[data-theme="dark"] .hm-kick { color: #ffb547; }
 :root[data-theme="dark"] .rm-top { }
-:root[data-theme="dark"] .strip { background: linear-gradient(160deg,#2c1a5e,#1f1242); }
-:root[data-theme="dark"] .soon-tag { background: #3a2370; color: #d9caff; }
-:root[data-theme="dark"] .subnav .tabs a[aria-current="page"] { background: linear-gradient(135deg,rgba(155,109,255,.35),rgba(109,61,240,.3)); color: #e6dcff; }
-:root[data-theme="dark"] .menu-panel { background: radial-gradient(120% 55% at 50% 0%,#2b1859 0%,#150c2c 62%) #150c2c; }
-:root[data-theme="dark"] .search-res, .search-in, .bil-sheet { background: #21143f; }
+:root[data-theme="dark"] .strip { background: linear-gradient(160deg,#403c38,#2d2a27); }
+:root[data-theme="dark"] .soon-tag { background: #4e4945; color: #eae8e6; }
+:root[data-theme="dark"] .subnav .tabs a[aria-current="page"] { background: linear-gradient(135deg,rgba(100,100,100,.35),rgba(45,45,45,.3)); color: #f1f0ef; }
+:root[data-theme="dark"] .menu-panel { background: radial-gradient(120% 55% at 50% 0%,#3c3835 0%,#1e1c1a 62%) #1e1c1a; }
+:root[data-theme="dark"] .search-res, .search-in, .bil-sheet { background: #2c2927; }
 :root[data-theme="dark"] .hm-ink { background: var(--band); border: 1px solid var(--band-line); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .validbox .btn.primary, :root:not([data-theme="light"]) .btn.primary { background: linear-gradient(135deg,#9b6dff,#6d3df0); border-color: transparent; color: #fff; } }
-:root[data-theme="dark"] .validbox .btn.primary, :root[data-theme="dark"] .btn.primary { background: linear-gradient(135deg,#9b6dff,#6d3df0); border-color: transparent; color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .validbox .btn.primary, :root:not([data-theme="light"]) .btn.primary { background: linear-gradient(135deg,#646464,#2d2d2d); border-color: transparent; color: #fff; } }
+:root[data-theme="dark"] .validbox .btn.primary, :root[data-theme="dark"] .btn.primary { background: linear-gradient(135deg,#646464,#2d2d2d); border-color: transparent; color: #fff; }
 /* logo */
 .brand img.logo { width: 1.5em; height: 1.5em; border-radius: .36em; flex: none; margin-right: .3em; display: block; }
 .brand .bn { font-family: var(--font-display); font-weight: 800; letter-spacing: -.03em; }
@@ -1240,15 +1240,15 @@ body { background: var(--page-bg); }
 .hm-next .hm-go { z-index: 1; }
 @media (max-width: 359px) { .rm-img { height: 140px; } }
 /* mascotte : bannière Voyages */
-.v-hero { min-height: 190px; height: auto; background: linear-gradient(160deg,#7c4dff 0%,#3d2385 100%); border-color: #5a3dad; }
+.v-hero { min-height: 190px; height: auto; background: linear-gradient(160deg,#5b5b5b 0%,#191919 100%); border-color: #232323; }
 .rm-hero { position: absolute; right: 4px; bottom: 0; height: 94%; width: auto; pointer-events: none; }
 .vh-txt span { color: #ffd27a; }
 /* Voyages : toujours sombre, en violet */
-body[data-page="voyages"] { background: radial-gradient(120% 55% at 50% 0%,#2b1859 0%,#150c2c 62%) #150c2c; }
-body[data-page="voyages"] main { --surface: rgba(33,20,63,.55); --bg: rgba(21,12,44,.4); --sunk: rgba(167,139,250,.12); --line: rgba(167,139,250,.2); --muted: #c4b8e6; }
-.voy .vg { background: rgba(33,20,63,.6); border-color: rgba(167,139,250,.18); }
-body[data-page="voyages"] .subnav .tabs { background: rgba(33,20,63,.85); border-color: #3a2a6b; }
-body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: linear-gradient(135deg,rgba(155,109,255,.35),rgba(109,61,240,.3)); color: #e6dcff; }
+body[data-page="voyages"] { background: radial-gradient(120% 55% at 50% 0%,#3c3835 0%,#1e1c1a 62%) #1e1c1a; }
+body[data-page="voyages"] main { --surface: rgba(44,41,39,.55); --bg: rgba(30,28,26,.4); --sunk: rgba(107,107,107,.12); --line: rgba(107,107,107,.2); --muted: #dad6d3; }
+.voy .vg { background: rgba(44,41,39,.6); border-color: rgba(107,107,107,.18); }
+body[data-page="voyages"] .subnav .tabs { background: rgba(44,41,39,.85); border-color: #4f4a46; }
+body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: linear-gradient(135deg,rgba(100,100,100,.35),rgba(45,45,45,.3)); color: #f1f0ef; }
 
 /* photos des destinations (à la place des drapeaux) */
 .v-dest, .v-trip { grid-template-columns: 64px minmax(0, 1fr) auto; }
@@ -1259,7 +1259,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 .hm-dc.hm-flag { width: 56px; height: 42px; border-radius: 11px; }
 
 /* accueil : ajouter une dépense + voyages */
-.rm-add { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 12px 28px -20px rgba(80,40,160,.4); }
+.rm-add { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 12px 28px -20px rgba(30,30,30,.4); }
 .rm-addb { display: flex; align-items: center; gap: 14px; background: none; border: none; padding: 0; text-align: left; color: var(--ink); }
 .rm-addb b { display: block; font-family: var(--font-display); font-size: 1.08rem; } .rm-addb small { color: var(--muted); font-size: .8rem; }
 .rm-plus { width: 52px; height: 52px; flex: none; border-radius: 17px; background: linear-gradient(135deg,#ffc85a,#ffa726); color: #3b2300; display: grid; place-items: center; font: 800 1.9rem/1 var(--font-display); box-shadow: 0 10px 20px -10px rgba(255,167,38,.9); }
@@ -1268,125 +1268,128 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 .rm-chips button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rm-chips .ico { width: 16px; height: 16px; flex: none; }
 .rm-sec { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 2px -4px; }
 .rm-sec h3 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; } .rm-sec a { color: var(--accent); font-weight: 800; font-size: .84rem; text-decoration: none; }
-.rm-trip { position: relative; display: block; height: 160px; border-radius: 24px; overflow: hidden; color: #fff; text-decoration: none; background: linear-gradient(160deg, var(--c), #23144c); }
+.rm-trip { position: relative; display: block; height: 160px; border-radius: 24px; overflow: hidden; color: #fff; text-decoration: none; background: linear-gradient(160deg, var(--c), #33302d); }
 .rm-trip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.rm-tb { position: absolute; inset: 0; padding: 14px 16px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(to top, rgba(20,8,50,.88), rgba(20,8,50,0) 65%); }
+.rm-tb { position: absolute; inset: 0; padding: 14px 16px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(to top, rgba(31,29,27,.88), rgba(31,29,27,0) 65%); }
 .rm-tb small { font-size: .72rem; font-weight: 700; letter-spacing: .03em; color: rgba(255,255,255,.85); } .rm-tb b { font-family: var(--font-display); font-size: 1.25rem; letter-spacing: -.02em; }
 .rm-pb { display: block; height: 6px; border-radius: 99px; background: rgba(255,255,255,.25); margin-top: 8px; overflow: hidden; } .rm-pb i { display: block; height: 100%; border-radius: 99px; background: #fff; }
-.rm-tag { position: absolute; top: 12px; right: 12px; z-index: 1; background: rgba(255,255,255,.92); color: #1e1240; font-weight: 800; font-size: .74rem; padding: 5px 10px; border-radius: 99px; }
+.rm-tag { position: absolute; top: 12px; right: 12px; z-index: 1; background: rgba(255,255,255,.92); color: #2c2926; font-weight: 800; font-size: .74rem; padding: 5px 10px; border-radius: 99px; }
 
 /* ---------- mode sombre anthracite ---------- */
-:root[data-theme="dark"]{--bg:#16131d;--surface:#221e2c;--sunk:#2b2638;--line:#322c40;--ink:#f3f0fa;--muted:#a9a2bb;--band:#221e2c;--band-line:#322c40;--accent:#a78bfa;--accent-soft:#2f2645;--page-bg:radial-gradient(120% 50% at 50% 0%,#2a2238 0%,#16131d 60%) #16131d}
+:root[data-theme="dark"]{--bg:#1a1816;--surface:#272523;--sunk:#322f2c;--line:#393633;--ink:#f8f6f5;--muted:#b5aea8;--band:#272523;--band-line:#393633;--accent:#6b6b6b;--accent-soft:#393532;--page-bg:radial-gradient(120% 50% at 50% 0%,#302d2a 0%,#1a1816 60%) #1a1816}
 :root[data-theme="dark"] body{background:var(--page-bg)!important}
-:root[data-theme="dark"] .hm-next{background:linear-gradient(160deg,#2b2540 0%,#1f1b2b 100%)!important;border-color:#352e48!important;box-shadow:0 18px 34px -20px rgba(0,0,0,.8)!important}
-:root[data-theme="dark"] .hm-next .hm-nl{color:#b7afc9!important}
+:root[data-theme="dark"] .hm-next{background:linear-gradient(160deg,#36322f 0%,#252321 100%)!important;border-color:#3f3b37!important;box-shadow:0 18px 34px -20px rgba(0,0,0,.8)!important}
+:root[data-theme="dark"] .hm-next .hm-nl{color:#c1bcb7!important}
 :root[data-theme="dark"] .hm-kick{color:#ffb547!important}
-:root[data-theme="dark"] .rm-add{background:#221e2c!important;border-color:#322c40!important;box-shadow:none!important}
-:root[data-theme="dark"] .rm-chips button{background:#2f2645!important;color:#cbb8ff!important}
-:root[data-theme="dark"] .strip{background:linear-gradient(160deg,#262131,#1e1a28)!important;border:1px solid #322c40!important}
-:root[data-theme="dark"] .card,:root[data-theme="dark"] .env-group,:root[data-theme="dark"] .group{border-color:#322c40}
-:root[data-theme="dark"] .subnav .tabs{background:rgba(34,30,44,.9)!important;border-color:#322c40!important}
-:root[data-theme="dark"] .subnav .tabs a[aria-current="page"]{background:linear-gradient(135deg,#8b5cf6,#6d3df0)!important;color:#fff!important}
+:root[data-theme="dark"] .rm-add{background:#272523!important;border-color:#393633!important;box-shadow:none!important}
+:root[data-theme="dark"] .rm-chips button{background:#393532!important;color:#e3e1de!important}
+:root[data-theme="dark"] .strip{background:linear-gradient(160deg,#2c2926,#23211f)!important;border:1px solid #393633!important}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .env-group,:root[data-theme="dark"] .group{border-color:#393633}
+:root[data-theme="dark"] .subnav .tabs{background:rgba(39,37,35,.9)!important;border-color:#393633!important}
+:root[data-theme="dark"] .subnav .tabs a[aria-current="page"]{background:linear-gradient(135deg,#5d5d5d,#2d2d2d)!important;color:#fff!important}
 :root[data-theme="dark"] body[data-page="voyages"]{background:var(--page-bg)!important}
-:root[data-theme="dark"] body[data-page="voyages"] main{--surface:#221e2c;--bg:#16131d;--sunk:#2b2638;--line:#322c40;--muted:#a9a2bb}
-:root[data-theme="dark"] .voy .vg{background:#221e2c!important;border-color:#322c40!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:root[data-theme="dark"] .v-hero{background:linear-gradient(160deg,#3a2a66 0%,#1f1b2b 100%)!important;border-color:#3b3155!important}
-:root[data-theme="dark"] .v-ic{background:#2f2645!important;color:#cbb8ff!important}
-:root[data-theme="dark"] body[data-page="voyages"] .subnav .tabs a[aria-current="page"]{background:linear-gradient(135deg,#8b5cf6,#6d3df0)!important;color:#fff!important}
+:root[data-theme="dark"] body[data-page="voyages"] main{--surface:#272523;--bg:#1a1816;--sunk:#322f2c;--line:#393633;--muted:#b5aea8}
+:root[data-theme="dark"] .voy .vg{background:#272523!important;border-color:#393633!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root[data-theme="dark"] .v-hero{background:linear-gradient(160deg,#4d4843 0%,#252321 100%)!important;border-color:#47433f!important}
+:root[data-theme="dark"] .v-ic{background:#393532!important;color:#e3e1de!important}
+:root[data-theme="dark"] body[data-page="voyages"] .subnav .tabs a[aria-current="page"]{background:linear-gradient(135deg,#5d5d5d,#2d2d2d)!important;color:#fff!important}
 @media (prefers-color-scheme: dark) {
-:root:not([data-theme="light"]){--bg:#16131d;--surface:#221e2c;--sunk:#2b2638;--line:#322c40;--ink:#f3f0fa;--muted:#a9a2bb;--band:#221e2c;--band-line:#322c40;--accent:#a78bfa;--accent-soft:#2f2645;--page-bg:radial-gradient(120% 50% at 50% 0%,#2a2238 0%,#16131d 60%) #16131d}
+:root:not([data-theme="light"]){--bg:#1a1816;--surface:#272523;--sunk:#322f2c;--line:#393633;--ink:#f8f6f5;--muted:#b5aea8;--band:#272523;--band-line:#393633;--accent:#6b6b6b;--accent-soft:#393532;--page-bg:radial-gradient(120% 50% at 50% 0%,#302d2a 0%,#1a1816 60%) #1a1816}
 :root:not([data-theme="light"]) body{background:var(--page-bg)!important}
-:root:not([data-theme="light"]) .hm-next{background:linear-gradient(160deg,#2b2540 0%,#1f1b2b 100%)!important;border-color:#352e48!important;box-shadow:0 18px 34px -20px rgba(0,0,0,.8)!important}
-:root:not([data-theme="light"]) .hm-next .hm-nl{color:#b7afc9!important}
+:root:not([data-theme="light"]) .hm-next{background:linear-gradient(160deg,#36322f 0%,#252321 100%)!important;border-color:#3f3b37!important;box-shadow:0 18px 34px -20px rgba(0,0,0,.8)!important}
+:root:not([data-theme="light"]) .hm-next .hm-nl{color:#c1bcb7!important}
 :root:not([data-theme="light"]) .hm-kick{color:#ffb547!important}
-:root:not([data-theme="light"]) .rm-add{background:#221e2c!important;border-color:#322c40!important;box-shadow:none!important}
-:root:not([data-theme="light"]) .rm-chips button{background:#2f2645!important;color:#cbb8ff!important}
-:root:not([data-theme="light"]) .strip{background:linear-gradient(160deg,#262131,#1e1a28)!important;border:1px solid #322c40!important}
-:root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) .env-group,:root:not([data-theme="light"]) .group{border-color:#322c40}
-:root:not([data-theme="light"]) .subnav .tabs{background:rgba(34,30,44,.9)!important;border-color:#322c40!important}
-:root:not([data-theme="light"]) .subnav .tabs a[aria-current="page"]{background:linear-gradient(135deg,#8b5cf6,#6d3df0)!important;color:#fff!important}
+:root:not([data-theme="light"]) .rm-add{background:#272523!important;border-color:#393633!important;box-shadow:none!important}
+:root:not([data-theme="light"]) .rm-chips button{background:#393532!important;color:#e3e1de!important}
+:root:not([data-theme="light"]) .strip{background:linear-gradient(160deg,#2c2926,#23211f)!important;border:1px solid #393633!important}
+:root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) .env-group,:root:not([data-theme="light"]) .group{border-color:#393633}
+:root:not([data-theme="light"]) .subnav .tabs{background:rgba(39,37,35,.9)!important;border-color:#393633!important}
+:root:not([data-theme="light"]) .subnav .tabs a[aria-current="page"]{background:linear-gradient(135deg,#5d5d5d,#2d2d2d)!important;color:#fff!important}
 :root:not([data-theme="light"]) body[data-page="voyages"]{background:var(--page-bg)!important}
-:root:not([data-theme="light"]) body[data-page="voyages"] main{--surface:#221e2c;--bg:#16131d;--sunk:#2b2638;--line:#322c40;--muted:#a9a2bb}
-:root:not([data-theme="light"]) .voy .vg{background:#221e2c!important;border-color:#322c40!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:root:not([data-theme="light"]) .v-hero{background:linear-gradient(160deg,#3a2a66 0%,#1f1b2b 100%)!important;border-color:#3b3155!important}
-:root:not([data-theme="light"]) .v-ic{background:#2f2645!important;color:#cbb8ff!important}
-:root:not([data-theme="light"]) body[data-page="voyages"] .subnav .tabs a[aria-current="page"]{background:linear-gradient(135deg,#8b5cf6,#6d3df0)!important;color:#fff!important}
+:root:not([data-theme="light"]) body[data-page="voyages"] main{--surface:#272523;--bg:#1a1816;--sunk:#322f2c;--line:#393633;--muted:#b5aea8}
+:root:not([data-theme="light"]) .voy .vg{background:#272523!important;border-color:#393633!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:not([data-theme="light"]) .v-hero{background:linear-gradient(160deg,#4d4843 0%,#252321 100%)!important;border-color:#47433f!important}
+:root:not([data-theme="light"]) .v-ic{background:#393532!important;color:#e3e1de!important}
+:root:not([data-theme="light"]) body[data-page="voyages"] .subnav .tabs a[aria-current="page"]{background:linear-gradient(135deg,#5d5d5d,#2d2d2d)!important;color:#fff!important}
 }
 
 /* bannière Voyages : carte du monde en fond, sans animation */
 .vh-map { position: absolute; inset: -10px -40px -10px -30px; background: url("img/carte-monde.svg") center 40% / cover no-repeat; opacity: .16; pointer-events: none; }
 .v-hero { min-height: 200px; }
-.rm-hero { height: 100%; right: 0; }
+.rm-hero { height: 84%; right: 6px; }
 
 /* ---------- Voyages en thème clair ---------- */
 :root[data-theme="light"] body[data-page="voyages"]{background:var(--page-bg)!important}
-:root[data-theme="light"] body[data-page="voyages"] main{color-scheme:light;--ink:#1e1240;--muted:#6e6290;--line:#e8dffd;--surface:#fff;--sunk:#f0e9ff;--bg:#f6f2ff;color:var(--ink)}
+:root[data-theme="light"] body[data-page="voyages"] main{color-scheme:light;--ink:#2c2926;--muted:#242424;--line:#f2f0ef;--surface:#fff;--sunk:#f7f6f5;--bg:#faf9f9;color:var(--ink)}
 :root[data-theme="light"] .voy-fade{display:none}
-:root[data-theme="light"] body[data-page="voyages"] .subnav .tabs{background:rgba(255,255,255,.92)!important;border-color:#e8dffd!important;box-shadow:0 10px 26px -14px rgba(76,40,170,.35)!important}
-:root[data-theme="light"] body[data-page="voyages"] .subnav .tabs a{color:#6e6290!important}
-:root[data-theme="light"] body[data-page="voyages"] .subnav .tabs a[aria-current="page"]{background:#efe7ff!important;color:#6d3df0!important}
-:root[data-theme="light"] .voy .vg{background:#fff!important;border-color:#e8dffd!important;color:var(--ink)!important;box-shadow:0 10px 26px -18px rgba(76,40,170,.35)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:root[data-theme="light"] .voy .v-sl.star{background:#fff!important;border-color:#c9b6ff!important}
-:root[data-theme="light"] .voy .linkbtn,:root[data-theme="light"] .v-proj .linkbtn{color:#6d3df0}
+:root[data-theme="light"] body[data-page="voyages"] .subnav .tabs{background:rgba(255,255,255,.92)!important;border-color:#f2f0ef!important;box-shadow:0 10px 26px -14px rgba(31,31,31,.35)!important}
+:root[data-theme="light"] body[data-page="voyages"] .subnav .tabs a{color:#242424!important}
+:root[data-theme="light"] body[data-page="voyages"] .subnav .tabs a[aria-current="page"]{background:#f6f5f4!important;color:#2d2d2d!important}
+:root[data-theme="light"] .voy .vg{background:#fff!important;border-color:#f2f0ef!important;color:var(--ink)!important;box-shadow:0 10px 26px -18px rgba(31,31,31,.35)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root[data-theme="light"] .voy .v-sl.star{background:#fff!important;border-color:#e3e0dd!important}
+:root[data-theme="light"] .voy .linkbtn,:root[data-theme="light"] .v-proj .linkbtn{color:#2d2d2d}
 :root[data-theme="light"] .v-search .ico,:root[data-theme="light"] .v-total span,:root[data-theme="light"] .v-total small,:root[data-theme="light"] .v-info h3,:root[data-theme="light"] .v-kick{color:var(--muted)}
 :root[data-theme="light"] .v-search input,:root[data-theme="light"] .v-recap b,:root[data-theme="light"] .v-field select,:root[data-theme="light"] .v-field > input,:root[data-theme="light"] .v-amt input,:root[data-theme="light"] .v-big input,:root[data-theme="light"] .ti-facts b,:root[data-theme="light"] .v-proj-num b,:root[data-theme="light"] .tx-tip b{color:var(--ink)}
-:root[data-theme="light"] .v-search input::placeholder,:root[data-theme="light"] .v-field > input::placeholder{color:#a69cc4}
-:root[data-theme="light"] .v-search:focus-within,:root[data-theme="light"] .v-dest:hover{border-color:#b9a2ff}
-:root[data-theme="light"] .v-prog i,:root[data-theme="light"] .v-pb{background:#ece5fb}
-:root[data-theme="light"] .voy .xp{--xp-bar:#ece5fb;}
+:root[data-theme="light"] .v-search input::placeholder,:root[data-theme="light"] .v-field > input::placeholder{color:#b6b0aa}
+:root[data-theme="light"] .v-search:focus-within,:root[data-theme="light"] .v-dest:hover{border-color:#dbd7d4}
+:root[data-theme="light"] .v-prog i,:root[data-theme="light"] .v-pb{background:#f3f2f1}
+:root[data-theme="light"] .voy .xp{--xp-bar:#f3f2f1;}
 :root[data-theme="light"] .v-prog i.on{background:#f0a432}
-:root[data-theme="light"] .v-step button{border-color:#ddd2f7;background:#f4effe;color:var(--ink)}
-:root[data-theme="light"] .v-ic{background:#efe7ff;color:#6d3df0}
-:root[data-theme="light"] .v-opt.on .v-ic{background:#7c4dff;color:#fff}
-:root[data-theme="light"] .voy .v-opt.on,:root[data-theme="light"] .voy .v-pill.on{background:#efe7ff;border-color:#7c4dff;box-shadow:inset 0 0 0 1px #7c4dff}
+:root[data-theme="light"] .v-step button{border-color:#eae8e6;background:#f9f8f7;color:var(--ink)}
+:root[data-theme="light"] .v-ic{background:#f6f5f4;color:#2d2d2d}
+:root[data-theme="light"] .v-opt.on .v-ic{background:#5b5b5b;color:#fff}
+:root[data-theme="light"] .voy .v-opt.on,:root[data-theme="light"] .voy .v-pill.on{background:#f6f5f4;border-color:#5b5b5b;box-shadow:inset 0 0 0 1px #5b5b5b}
 :root[data-theme="light"] .v-total b{color:#d9801a}
-:root[data-theme="light"] .v-marge{color:#1f9a60;border-top-color:#eee8fb}
-:root[data-theme="light"] .v-info dl div,:root[data-theme="light"] .v-tips li{border-top-color:#eee8fb}
-:root[data-theme="light"] .v-dc.v-dep{background:#efe7ff;color:#6d3df0}
-:root[data-theme="light"] .v-dc.v-flag,:root[data-theme="light"] .hm-dc.hm-flag{background:#efe7ff;box-shadow:inset 0 0 0 1px #e8dffd}
+:root[data-theme="light"] .v-marge{color:#1f9a60;border-top-color:#f5f3f3}
+:root[data-theme="light"] .v-info dl div,:root[data-theme="light"] .v-tips li{border-top-color:#f5f3f3}
+:root[data-theme="light"] .v-dc.v-dep{background:#f6f5f4;color:#2d2d2d}
+:root[data-theme="light"] .v-dc.v-flag,:root[data-theme="light"] .hm-dc.hm-flag{background:#f6f5f4;box-shadow:inset 0 0 0 1px #f2f0ef}
 :root[data-theme="light"] .ti-when{color:#d9801a}
 :root[data-theme="light"] .v-ok{color:#1f9a60}
-:root[data-theme="light"] .v-top .v-proj-btn{color:#6d3df0!important;background:#efe7ff!important;border-color:#ddd2f7!important;box-shadow:none!important}
+:root[data-theme="light"] .v-top .v-proj-btn{color:#2d2d2d!important;background:#f6f5f4!important;border-color:#eae8e6!important;box-shadow:none!important}
 :root[data-theme="light"] .v-hero{border-color:transparent}
-:root[data-theme="light"] .tb-seg{background:#ece5fb!important}
-:root[data-theme="light"] .tb-seg button{color:#6e6290!important}
-:root[data-theme="light"] .voy .tb-seg button.on{background:#fff!important;color:#6d3df0!important;box-shadow:0 2px 8px -4px rgba(76,40,170,.4)!important}
-:root[data-theme="light"] .tb-edit{border-color:#ddd2f7!important;background:#f4effe!important;color:#6d3df0!important}
+:root[data-theme="light"] .tb-seg{background:#f3f2f1!important}
+:root[data-theme="light"] .tb-seg button{color:#242424!important}
+:root[data-theme="light"] .voy .tb-seg button.on{background:#fff!important;color:#2d2d2d!important;box-shadow:0 2px 8px -4px rgba(31,31,31,.4)!important}
+:root[data-theme="light"] .tb-edit{border-color:#eae8e6!important;background:#f9f8f7!important;color:#2d2d2d!important}
 @media (prefers-color-scheme: light){
 :root:not([data-theme="dark"]) body[data-page="voyages"]{background:var(--page-bg)!important}
-:root:not([data-theme="dark"]) body[data-page="voyages"] main{color-scheme:light;--ink:#1e1240;--muted:#6e6290;--line:#e8dffd;--surface:#fff;--sunk:#f0e9ff;--bg:#f6f2ff;color:var(--ink)}
+:root:not([data-theme="dark"]) body[data-page="voyages"] main{color-scheme:light;--ink:#2c2926;--muted:#242424;--line:#f2f0ef;--surface:#fff;--sunk:#f7f6f5;--bg:#faf9f9;color:var(--ink)}
 :root:not([data-theme="dark"]) .voy-fade{display:none}
-:root:not([data-theme="dark"]) body[data-page="voyages"] .subnav .tabs{background:rgba(255,255,255,.92)!important;border-color:#e8dffd!important;box-shadow:0 10px 26px -14px rgba(76,40,170,.35)!important}
-:root:not([data-theme="dark"]) body[data-page="voyages"] .subnav .tabs a{color:#6e6290!important}
-:root:not([data-theme="dark"]) body[data-page="voyages"] .subnav .tabs a[aria-current="page"]{background:#efe7ff!important;color:#6d3df0!important}
-:root:not([data-theme="dark"]) .voy .vg{background:#fff!important;border-color:#e8dffd!important;color:var(--ink)!important;box-shadow:0 10px 26px -18px rgba(76,40,170,.35)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:root:not([data-theme="dark"]) .voy .v-sl.star{background:#fff!important;border-color:#c9b6ff!important}
-:root:not([data-theme="dark"]) .voy .linkbtn,:root:not([data-theme="dark"]) .v-proj .linkbtn{color:#6d3df0}
+:root:not([data-theme="dark"]) body[data-page="voyages"] .subnav .tabs{background:rgba(255,255,255,.92)!important;border-color:#f2f0ef!important;box-shadow:0 10px 26px -14px rgba(31,31,31,.35)!important}
+:root:not([data-theme="dark"]) body[data-page="voyages"] .subnav .tabs a{color:#242424!important}
+:root:not([data-theme="dark"]) body[data-page="voyages"] .subnav .tabs a[aria-current="page"]{background:#f6f5f4!important;color:#2d2d2d!important}
+:root:not([data-theme="dark"]) .voy .vg{background:#fff!important;border-color:#f2f0ef!important;color:var(--ink)!important;box-shadow:0 10px 26px -18px rgba(31,31,31,.35)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:not([data-theme="dark"]) .voy .v-sl.star{background:#fff!important;border-color:#e3e0dd!important}
+:root:not([data-theme="dark"]) .voy .linkbtn,:root:not([data-theme="dark"]) .v-proj .linkbtn{color:#2d2d2d}
 :root:not([data-theme="dark"]) .v-search .ico,:root:not([data-theme="dark"]) .v-total span,:root:not([data-theme="dark"]) .v-total small,:root:not([data-theme="dark"]) .v-info h3,:root:not([data-theme="dark"]) .v-kick{color:var(--muted)}
 :root:not([data-theme="dark"]) .v-search input,:root:not([data-theme="dark"]) .v-recap b,:root:not([data-theme="dark"]) .v-field select,:root:not([data-theme="dark"]) .v-field > input,:root:not([data-theme="dark"]) .v-amt input,:root:not([data-theme="dark"]) .v-big input,:root:not([data-theme="dark"]) .ti-facts b,:root:not([data-theme="dark"]) .v-proj-num b,:root:not([data-theme="dark"]) .tx-tip b{color:var(--ink)}
-:root:not([data-theme="dark"]) .v-search input::placeholder,:root:not([data-theme="dark"]) .v-field > input::placeholder{color:#a69cc4}
-:root:not([data-theme="dark"]) .v-search:focus-within,:root:not([data-theme="dark"]) .v-dest:hover{border-color:#b9a2ff}
-:root:not([data-theme="dark"]) .v-prog i,:root:not([data-theme="dark"]) .v-pb{background:#ece5fb}
-:root:not([data-theme="dark"]) .voy .xp{--xp-bar:#ece5fb;}
+:root:not([data-theme="dark"]) .v-search input::placeholder,:root:not([data-theme="dark"]) .v-field > input::placeholder{color:#b6b0aa}
+:root:not([data-theme="dark"]) .v-search:focus-within,:root:not([data-theme="dark"]) .v-dest:hover{border-color:#dbd7d4}
+:root:not([data-theme="dark"]) .v-prog i,:root:not([data-theme="dark"]) .v-pb{background:#f3f2f1}
+:root:not([data-theme="dark"]) .voy .xp{--xp-bar:#f3f2f1;}
 :root:not([data-theme="dark"]) .v-prog i.on{background:#f0a432}
-:root:not([data-theme="dark"]) .v-step button{border-color:#ddd2f7;background:#f4effe;color:var(--ink)}
-:root:not([data-theme="dark"]) .v-ic{background:#efe7ff;color:#6d3df0}
-:root:not([data-theme="dark"]) .v-opt.on .v-ic{background:#7c4dff;color:#fff}
-:root:not([data-theme="dark"]) .voy .v-opt.on,:root:not([data-theme="dark"]) .voy .v-pill.on{background:#efe7ff;border-color:#7c4dff;box-shadow:inset 0 0 0 1px #7c4dff}
+:root:not([data-theme="dark"]) .v-step button{border-color:#eae8e6;background:#f9f8f7;color:var(--ink)}
+:root:not([data-theme="dark"]) .v-ic{background:#f6f5f4;color:#2d2d2d}
+:root:not([data-theme="dark"]) .v-opt.on .v-ic{background:#5b5b5b;color:#fff}
+:root:not([data-theme="dark"]) .voy .v-opt.on,:root:not([data-theme="dark"]) .voy .v-pill.on{background:#f6f5f4;border-color:#5b5b5b;box-shadow:inset 0 0 0 1px #5b5b5b}
 :root:not([data-theme="dark"]) .v-total b{color:#d9801a}
-:root:not([data-theme="dark"]) .v-marge{color:#1f9a60;border-top-color:#eee8fb}
-:root:not([data-theme="dark"]) .v-info dl div,:root:not([data-theme="dark"]) .v-tips li{border-top-color:#eee8fb}
-:root:not([data-theme="dark"]) .v-dc.v-dep{background:#efe7ff;color:#6d3df0}
-:root:not([data-theme="dark"]) .v-dc.v-flag,:root:not([data-theme="dark"]) .hm-dc.hm-flag{background:#efe7ff;box-shadow:inset 0 0 0 1px #e8dffd}
+:root:not([data-theme="dark"]) .v-marge{color:#1f9a60;border-top-color:#f5f3f3}
+:root:not([data-theme="dark"]) .v-info dl div,:root:not([data-theme="dark"]) .v-tips li{border-top-color:#f5f3f3}
+:root:not([data-theme="dark"]) .v-dc.v-dep{background:#f6f5f4;color:#2d2d2d}
+:root:not([data-theme="dark"]) .v-dc.v-flag,:root:not([data-theme="dark"]) .hm-dc.hm-flag{background:#f6f5f4;box-shadow:inset 0 0 0 1px #f2f0ef}
 :root:not([data-theme="dark"]) .ti-when{color:#d9801a}
 :root:not([data-theme="dark"]) .v-ok{color:#1f9a60}
-:root:not([data-theme="dark"]) .v-top .v-proj-btn{color:#6d3df0!important;background:#efe7ff!important;border-color:#ddd2f7!important;box-shadow:none!important}
+:root:not([data-theme="dark"]) .v-top .v-proj-btn{color:#2d2d2d!important;background:#f6f5f4!important;border-color:#eae8e6!important;box-shadow:none!important}
 :root:not([data-theme="dark"]) .v-hero{border-color:transparent}
-:root:not([data-theme="dark"]) .tb-seg{background:#ece5fb!important}
-:root:not([data-theme="dark"]) .tb-seg button{color:#6e6290!important}
-:root:not([data-theme="dark"]) .voy .tb-seg button.on{background:#fff!important;color:#6d3df0!important;box-shadow:0 2px 8px -4px rgba(76,40,170,.4)!important}
-:root:not([data-theme="dark"]) .tb-edit{border-color:#ddd2f7!important;background:#f4effe!important;color:#6d3df0!important}
+:root:not([data-theme="dark"]) .tb-seg{background:#f3f2f1!important}
+:root:not([data-theme="dark"]) .tb-seg button{color:#242424!important}
+:root:not([data-theme="dark"]) .voy .tb-seg button.on{background:#fff!important;color:#2d2d2d!important;box-shadow:0 2px 8px -4px rgba(31,31,31,.4)!important}
+:root:not([data-theme="dark"]) .tb-edit{border-color:#eae8e6!important;background:#f9f8f7!important;color:#2d2d2d!important}
 }
+
+:root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .hm-go,:root[data-theme="dark"] .validbox .btn.primary{background:#ecebe8!important;color:#141414!important;border-color:#ecebe8!important;box-shadow:none!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary,:root:not([data-theme="light"]) .hm-go,:root:not([data-theme="light"]) .validbox .btn.primary{background:#ecebe8!important;color:#141414!important;border-color:#ecebe8!important;box-shadow:none!important}}
 </style>
 </head>
 <body>
@@ -1395,7 +1398,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 
 <div id="authView" class="auth-wrap" hidden>
   <div class="card auth">
-    <a class="brand" href="./" style="text-decoration:none;color:inherit"><img class="logo" src="img/robby-logo.webp" alt="" width="38" height="38"><span class="bn">Robby's <i>Money</i></span></a>
+    <a class="brand" href="./" style="text-decoration:none;color:inherit"><img class="logo" src="img/robby-logo.webp?v=2" alt="" width="38" height="38"><span class="bn">Robby's <i>Money</i></span></a>
     <h1 id="authTitle">Connecte-toi pour retrouver ton budget</h1>
     <p id="authSub">Tes enveloppes sont enregistrées sur ton compte et synchronisées sur tous tes appareils.</p>
     <button class="gbtn" id="googleBtn" type="button">
@@ -1421,7 +1424,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 <div class="app" id="appView" hidden>
   <header class="top">
     <div class="left">
-      <div class="brand"><a href="./"><img class="logo" src="img/robby-logo.webp" alt="" width="38" height="38"><span class="bn">Robby's <i>Money</i></span></a></div>
+      <div class="brand"><a href="./"><img class="logo" src="img/robby-logo.webp?v=2" alt="" width="38" height="38"><span class="bn">Robby's <i>Money</i></span></a></div>
     </div>
     <div class="hdr-right" hidden>
       <div class="flamewrap">
@@ -2078,7 +2081,7 @@ function render() {
   $("#monthBar").hidden = !["finances", "rapports", "reglages"].includes(page);
   document.body.dataset.page = page;
   $("#repBtn").hidden = page !== "finances";
-  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = page === "voyages" ? (isDark() ? "#16131d" : "#f6f2ff") : getComputedStyle(document.body).backgroundColor;
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = page === "voyages" ? (isDark() ? "#1a1816" : "#faf9f9") : getComputedStyle(document.body).backgroundColor;
   renderFlame();
   renderValidBox();
   [["tab-accueil", ["accueil"]], ["tab-finances", ["finances"]], ["tab-objectifs", ["objectifs"]], ["tab-voyages", ["voyages"]], ["menuBtn", ["rapports", "reglages", "trophees", "compte"]]].forEach(([id, ps]) => { const a = $("#" + id); if (ps.includes(page)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
@@ -2774,7 +2777,7 @@ function settingsView() {
   return '<div class="settings">' +
     (settingsMsg ? '<div class="msg ok">' + esc(settingsMsg) + '</div>' : '') +
     '<div class="card panel"><h2>Apparence</h2><div class="theme-seg" role="radiogroup" aria-label="Apparence">' +
-      [["auto", "Auto", "linear-gradient(135deg,#f6f2ff 50%,#16131d 50%)"], ["light", "Clair", "#f6f2ff"], ["dark", "Sombre", "#16131d"]].map(([v, t, bg]) => '<button type="button" role="radio" data-theme-set="' + v + '" aria-checked="' + (themePref() === v) + '"><i style="background:' + bg + '"></i>' + t + '</button>').join("") +
+      [["auto", "Auto", "linear-gradient(135deg,#faf9f9 50%,#1a1816 50%)"], ["light", "Clair", "#faf9f9"], ["dark", "Sombre", "#1a1816"]].map(([v, t, bg]) => '<button type="button" role="radio" data-theme-set="' + v + '" aria-checked="' + (themePref() === v) + '"><i style="background:' + bg + '"></i>' + t + '</button>').join("") +
       '</div><p style="font-size:.8rem;margin-top:8px">« Auto » suit le réglage de ton téléphone. Le choix est mémorisé sur cet appareil.</p></div>' +
     '<div class="card panel"><div class="panel-head"><h2>Mes dépenses récurrentes</h2><button type="button" class="btn" data-act="rec-new" data-group="fixe">+ Ajouter</button></div><p>Ce qui revient tous les mois. Elles sont ajoutées automatiquement à chaque nouveau mois. Pour un montant qui varie (électricité), indique une estimation.</p>' +
       recGroupsView() +
@@ -3159,16 +3162,14 @@ function homeView() {
   // projects
   loadDest();
   const trips = recurring.filter(r => r.trip && r.trip.month >= cur).sort((a, b) => a.trip.month.localeCompare(b.trip.month));
-  let tripHtml = "";
-  if (trips.length) {
-    const r = trips[0], t = r.trip, x = tripInfo(t), got = vsavedFor(r), pc = Math.min(100, Math.max(3, Math.round(got / Math.max(1, t.budget) * 100)));
+  const tripHtml = trips.map(r => {
+    const t = r.trip, x = tripInfo(t), got = vsavedFor(r), pc = Math.min(100, Math.max(3, Math.round(got / Math.max(1, t.budget) * 100)));
     const [ty, tm] = t.month.split("-").map(Number), nm = (ty - now.getFullYear()) * 12 + tm - 1 - now.getMonth();
     const soon = nm <= 0 ? "ce mois-ci" : nm === 1 ? "le mois prochain" : "dans " + nm + " mois";
     const pic = t.dest ? '<img src="img/dest/' + esc(t.dest) + '.webp" alt="" loading="lazy">' : '';
-    tripHtml = '<div class="rm-sec"><h3>Tes voyages</h3>' + (trips.length > 1 ? '<a href="#voyages">Tout voir</a>' : '') + '</div>' +
-      '<a class="rm-trip" href="#voyages" data-home="trip" data-rid="' + esc(r.id) + '" style="--c:' + esc(x.color || "#6d3df0") + '">' + pic + '<span class="rm-tag">' + esc(soon) + '</span>' +
+    return '<a class="rm-trip" href="#voyages" data-home="trip" data-rid="' + esc(r.id) + '" style="--c:' + esc(x.color || "#2d2d2d") + '">' + pic + '<span class="rm-tag">' + esc(soon) + '</span>' +
       '<span class="rm-tb"><small>' + esc(label(t.month).toUpperCase()) + ' · ' + money(got) + ' SUR ' + money(t.budget) + '</small><b>' + esc(r.name || ("Voyage à " + x.name)) + '</b><span class="rm-pb"><i style="width:' + pc + '%"></i></span></span></a>';
-  }
+  }).join("");
   const envs = hasBudget(cur) ? spendEnvs(cur) : [];
   const addHtml = envs.length ? '<div class="rm-add"><button type="button" class="rm-addb" data-home="expense"><span class="rm-plus" aria-hidden="true">+</span><span><b>Ajouter une dépense</b><small>Robby la range dans la bonne enveloppe</small></span></button>' +
     '<div class="rm-chips">' + envs.slice(0, 3).map(e => '<button type="button" data-home="expense" data-env="' + esc(e.id) + '">' + ICON(envIcon(e)) + '<span>' + esc(e.name || "Sans nom") + '</span></button>').join("") + '</div></div>' : '';
@@ -3481,7 +3482,7 @@ function voyCustomSave() {
 }
 function vtripsHtml() {
   const L = vtrips(); if (!L.length) return '<p class="v-hint" style="margin-top:6px">Tes voyages apparaîtront ici.</p>';
-  return '<p class="v-lbl">Mes voyages</p>' + L.map(r => { const t = r.trip, x = tripInfo(t), got = vsavedFor(r), done = got >= t.budget;
+  return L.map(r => { const t = r.trip, x = tripInfo(t), got = vsavedFor(r), done = got >= t.budget;
     return '<button type="button" class="vg v-trip" data-voy="trip" data-rid="' + esc(r.id) + '">' + (x.flag ? '<span class="v-dc v-flag">' + x.flag + '</span>' : '<span class="v-dc" style="background:' + x.color + '">' + esc(x.code) + '</span>') + '<span class="v-trip-b"><b>' + esc(x.name) + ' · ' + t.days + ' jours</b><small>Départ en ' + esc(label(t.month).toLowerCase()) + ' · ' + (t.people > 1 ? t.people + ' voyageurs' : 'en solo') + '</small>' +
       '</span></button>'; }).join("");
 }
@@ -3492,7 +3493,7 @@ function voyView() {
   if (voy.step === "tbudget") return tripBudgetView();
   if (voy.step === "tinfo") { const r = tripOf(); if (!r) { voy = VOY0(); return voyView(); } return '<div class="voy">' + vtop('Informations') + tripInfosHtml(r) + '</div>'; }
   if (voy.step === "home") {
-    return '<div class="voy"><div class="v-hero" aria-hidden="false"><span class="vh-map" aria-hidden="true"></span><img class="rm-hero" src="img/robby-voyage.webp?v=2" alt=""><div class="vh-txt"><span>Nouveau voyage</span><b>Où part-on ?</b></div></div><div class="v-start">' +
+    return '<div class="voy"><div class="v-hero" aria-hidden="false"><span class="vh-map" aria-hidden="true"></span><img class="rm-hero" src="img/robby-voyage.webp?v=3" alt=""><div class="vh-txt"><span>Nouveau voyage</span><b>Où part-on ?</b></div></div><div class="v-start">' +
       '<button type="button" class="vg v-sl" data-voy="estimate"><span class="v-ic">' + ICON("plane") + '</span><span><b>Estimer un voyage</b><small>Robby calcule le budget pour toi</small></span><span class="v-arr">›</span></button>' +
       '<button type="button" class="vg v-sl" data-voy="custom"><span class="v-ic">' + ICON("globe") + '</span><span><b>Créer un voyage</b><small>Tu choisis toi-même les montants</small></span><span class="v-arr">›</span></button></div>' +
       vtripsHtml() + '</div>';
