@@ -2106,7 +2106,8 @@ document.addEventListener("click", e => { if (!$("#flamePop").hidden && !e.targe
 const MENU = [
   { p: "rapports", ic: "trend", t: "Rapports", s: "Tes mois en un coup d'œil" },
   { p: "credits", ic: "landmark", t: "Crédits", s: "Tes prêts et ce qu'il reste à rembourser" },
-  { p: "reglages", ic: "sliders", t: "Réglages", s: "Banques, dépenses récurrentes, données" },
+  { p: "recurrentes", ic: "loop", t: "Dépenses récurrentes", s: "Ce qui revient chaque mois" },
+  { p: "reglages", ic: "sliders", t: "Réglages", s: "Apparence, banques, données" },
   { p: "compte", ic: "single", t: "Mon compte", s: "Mot de passe, suppression" }
 ];
 function openMenu(open) {
@@ -2174,12 +2175,13 @@ function render() {
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = page === "voyages" ? (isDark() ? "#1a1816" : "#faf9f9") : getComputedStyle(document.body).backgroundColor;
   renderFlame();
   renderValidBox();
-  [["tab-accueil", ["accueil"]], ["tab-finances", ["finances"]], ["tab-objectifs", ["objectifs"]], ["tab-voyages", ["voyages"]], ["menuBtn", ["rapports", "credits", "reglages", "trophees", "compte"]]].forEach(([id, ps]) => { const a = $("#" + id); if (ps.includes(page)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  [["tab-accueil", ["accueil"]], ["tab-finances", ["finances"]], ["tab-objectifs", ["objectifs"]], ["tab-voyages", ["voyages"]], ["menuBtn", ["rapports", "credits", "recurrentes", "reglages", "trophees", "compte"]]].forEach(([id, ps]) => { const a = $("#" + id); if (ps.includes(page)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (page === "objectifs") { mainEl.innerHTML = goalsSoonView(); return; }
   if (page === "voyages") { mainEl.innerHTML = voyView(); voyMapView(); mainEl.querySelectorAll("[data-tb]").forEach(tbFit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => mainEl.querySelectorAll("[data-tb]").forEach(tbFit)); mainEl.querySelectorAll("[data-vn]").forEach(vfit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => mainEl.querySelectorAll("[data-vn]").forEach(vfit)); return; }
   if (!loaded || !profileLoaded) { mainEl.innerHTML = '<div class="card loading">Chargement de tes budgets…</div>'; return; }
   maybeAskBilan();
   if (page === "reglages") { mainEl.innerHTML = settingsView(); return; }
+  if (page === "recurrentes") { mainEl.innerHTML = recPageView(); return; }
   if (page === "compte") { mainEl.innerHTML = accountView(); return; }
   if (page === "trophees") { mainEl.innerHTML = trophiesView(); return; }
   if (page === "credits") { mainEl.innerHTML = loansView(); return; }
@@ -2251,7 +2253,7 @@ function createView() {
 // recurring expenses vs what's really left to share out, shown under the pay
 function nmSplitHtml(inc) {
   const rt = recTotal(), left = inc - rt;
-  if (!recurring.length) return '<p class="nm-tip">Astuce : ajoute tes dépenses récurrentes dans <a href="#reglages">Réglages</a>, elles seront ajoutées à chaque mois.</p>';
+  if (!recurring.length) return '<p class="nm-tip">Astuce : ajoute tes <a href="#recurrentes">dépenses récurrentes</a>, elles seront ajoutées à chaque mois.</p>';
   const a = Math.max(0, rt), b = Math.max(0, left);
   return '<div class="nm-split"><span><i class="r"></i>Récurrentes <b>' + money(rt) + '</b></span>' +
     '<span><i class="l"></i>' + (left < 0 ? 'Dépassement <b class="neg">' + money(-left) + '</b>' : 'À répartir <b>' + money(left) + '</b>') + '</span></div>' +
@@ -2305,7 +2307,7 @@ function wizView() {
       opt("share", "half", "scale", "Moitié-moitié", "Chacun paye la moitié") + opt("share", "most", "card", "J'en paye la plus grande partie", "Environ 70 %") +
       opt("share", "less", "otherpays", "L'autre en paye la plus grande partie", "Environ 30 %") + opt("share", "all", "wallet", "Je paye tout", "Tout le foyer est sur mon budget"));
   } else if (wiz.step === "housing") {
-    body = '<p class="wq">Combien paies-tu pour ton logement ?</p><p class="wsub">' + (a.home === "couple" || a.home === "family" ? "Ta part du loyer ou du crédit immobilier, charges comprises." : "Loyer ou crédit immobilier, charges comprises.") + ' Tu peux aussi l\'ajouter à tes dépenses récurrentes dans Réglages.</p>' +
+    body = '<p class="wq">Combien paies-tu pour ton logement ?</p><p class="wsub">' + (a.home === "couple" || a.home === "family" ? "Ta part du loyer ou du crédit immobilier, charges comprises." : "Loyer ou crédit immobilier, charges comprises.") + ' Tu peux aussi l\'ajouter à tes dépenses récurrentes (menu Plus).</p>' +
       '<div class="wfields"><div class="wfield"><label for="whAmt">Montant par mois</label><input id="whAmt" data-wiz="housing.amount" inputmode="decimal" value="' + esc(a.housing ? show(a.housing) : "") + '" placeholder="0 €"></div></div>' +
       '<div class="wactions"><button type="button" class="btn primary" data-act="wiz-next" id="whNext"' + (parse(a.housing) > 0 ? '' : ' disabled') + '>Continuer</button></div>' +
       '<div class="wopts">' + opt("noHousing", "1", "home", "Je n'ai pas de loyer", "Chez mes parents, ou déjà propriétaire sans crédit") + '</div>';
@@ -2527,7 +2529,7 @@ function financesView() {
   const g = work.goal && !locked && !work.goalHidden ? GOALS.find(x => x.id === work.goal) : null;
   const banner = g ? '<div class="proposal"><div><b>Ton budget sur mesure · ' + esc(g.label) + '</b>' +
     '<span>' + (work.goalWhy ? esc(work.goalWhy) + ' ' : '') + 'Ajuste les montants si besoin, puis valide.</span>' +
-    (work.goalOver ? '<span style="color:var(--bad)">Tes dépenses récurrentes dépassent ta paye : vérifie-les dans Réglages.</span>' : '') +
+    (work.goalOver ? '<span style="color:var(--bad)">Tes dépenses récurrentes dépassent ta paye : vérifie-les dans le menu Plus.</span>' : '') +
     '</div><button class="btn" data-act="goal-hide">Masquer</button></div>' : '';
   let html = '<div class="' + (locked ? 'locked' : '') + '" style="display:flex;flex-direction:column;gap:16px">' + banner +
     '<div class="card strip"><div class="strip-top"><div class="strip-row">' +
@@ -2540,6 +2542,7 @@ function financesView() {
     '<div class="groups">';
   GROUPS.forEach(g => {
     const list = work.envelopes.filter(e => groupOf(e.group).id === g.id);
+    if (g.id === "fixe" && !list.length && !recurring.some(r => (r.group || "fixe") === "fixe")) return;
     html += '<div class="card group"><div class="group-head"><span class="sw" style="background:' + g.color + '"></span><h2>' + esc(g.label) + '</h2><span class="tot num" data-gtot="' + g.id + '"></span></div>';
     if (!list.length) html += '<div class="empty-group">Aucune enveloppe dans cette catégorie.</div>';
     list.forEach(e => { html += rowView(e, p, locked); });
@@ -2870,6 +2873,13 @@ function saveRecurring(next) {
   return setDoc(userRef(), { recurring: next, onboarded: true, updatedAt: new Date().toISOString() }, { merge: true })
     .catch(err => notice("Impossible d'enregistrer tes dépenses récurrentes (" + (err && err.code) + ")."));
 }
+function recPageView() {
+  return '<div class="settings">' +
+    '<div class="card panel"><div class="panel-head"><h2>Mes dépenses récurrentes</h2><button type="button" class="btn" data-act="rec-new" data-group="fixe">+ Ajouter</button></div><p>Ce qui revient tous les mois. Elles sont ajoutées automatiquement à chaque nouveau mois. Pour un montant qui varie (électricité), indique une estimation.</p>' +
+      recGroupsView() +
+      (recurring.length ? '<div class="rectotal"><span>Total par mois</span><b>' + money(recTotal()) + '</b></div>' : '') + '</div>' +
+    '</div>';
+}
 function settingsView() {
   const bl = bankList();
   const provider = (user.providerData[0] && user.providerData[0].providerId) === "google.com" ? "Compte Google" : "E-mail et mot de passe";
@@ -2878,9 +2888,6 @@ function settingsView() {
     '<div class="card panel"><h2>Apparence</h2><div class="theme-seg" role="radiogroup" aria-label="Apparence">' +
       [["auto", "Auto", "linear-gradient(135deg,#faf9f9 50%,#1a1816 50%)"], ["light", "Clair", "#faf9f9"], ["dark", "Sombre", "#1a1816"]].map(([v, t, bg]) => '<button type="button" role="radio" data-theme-set="' + v + '" aria-checked="' + (themePref() === v) + '"><i style="background:' + bg + '"></i>' + t + '</button>').join("") +
       '</div><p style="font-size:.8rem;margin-top:8px">« Auto » suit le réglage de ton téléphone. Le choix est mémorisé sur cet appareil.</p></div>' +
-    '<div class="card panel"><div class="panel-head"><h2>Mes dépenses récurrentes</h2><button type="button" class="btn" data-act="rec-new" data-group="fixe">+ Ajouter</button></div><p>Ce qui revient tous les mois. Elles sont ajoutées automatiquement à chaque nouveau mois. Pour un montant qui varie (électricité), indique une estimation.</p>' +
-      recGroupsView() +
-      (recurring.length ? '<div class="rectotal"><span>Total par mois</span><b>' + money(recTotal()) + '</b></div>' : '') + '</div>' +
     '<div class="card panel"><h2>Mes banques</h2><p>Associe une banque à chaque enveloppe pour savoir combien virer sur chacune.</p>' +
       (bl.length ? '<ul class="banklist">' + bl.map(b => '<li><i class="dot" style="background:' + b.color + '"></i><input value="' + esc(b.name) + '" data-bank-name="' + esc(b.id) + '" aria-label="Nom de la banque" maxlength="40"><button class="btn danger" data-act="bank-del" data-bank="' + esc(b.id) + '">Retirer</button></li>').join("") + '</ul>' : '<p>Aucune banque pour l\'instant.</p>') +
       '<form class="inline-form" id="bankForm"><input id="bankNew" placeholder="Ajouter une banque" aria-label="Nom de la nouvelle banque" maxlength="40"><button class="btn" type="submit">Ajouter</button></form>' +
@@ -2946,7 +2953,7 @@ function syncFromStore() {
   if (dirty) return;
   const remote = months[current] || null;
   if (work && remote && core(work) === core(remote)) { if (page === "rapports") render(); return; }
-  if (page === "reglages") { work = remote ? clone(remote) : null; return; }
+  if (page === "reglages" || page === "recurrentes") { work = remote ? clone(remote) : null; return; }
   work = remote ? clone(remote) : null;
   renderKeepFocus();
 }
@@ -3196,7 +3203,7 @@ function searchItems(q) {
   const n = vnorm(q); if (!n) return [];
   const hit = x => vnorm(x).includes(n);
   const out = [];
-  [["Finances", "finances", "wallet"], ["Voyages", "voyages", "plane"], ["Objectifs", "objectifs", "piggy"], ["Rapports", "rapports", "trend"], ["Crédits", "credits", "landmark"], ["Réglages", "reglages", "sliders"], ["Trophées", "trophees", "trophy"], ["Mon compte", "compte", "single"]]
+  [["Finances", "finances", "wallet"], ["Voyages", "voyages", "plane"], ["Objectifs", "objectifs", "piggy"], ["Rapports", "rapports", "trend"], ["Crédits", "credits", "landmark"], ["Dépenses récurrentes", "recurrentes", "loop"], ["Réglages", "reglages", "sliders"], ["Trophées", "trophees", "trophy"], ["Mon compte", "compte", "single"]]
     .forEach(([t, p, ic]) => { if (hit(t)) out.push({ ic, t, s: "Page", go: "page", v: p }); });
   Object.keys(months).sort().reverse().forEach(id => { if (hasBudget(id) && hit(label(id))) out.push({ ic: "calendar", t: label(id), s: "Budget · " + money(totals(months[id]).income) + " de paye", go: "month", v: id }); });
   const seen = new Set();
@@ -3419,7 +3426,7 @@ function runThink(done) {
 }
 
 /* ---------- Objectifs (coming soon) ---------- */
-const PAGES = ["accueil", "finances", "objectifs", "voyages", "rapports", "credits", "reglages", "trophees", "compte"];
+const PAGES = ["accueil", "finances", "objectifs", "voyages", "rapports", "credits", "recurrentes", "reglages", "trophees", "compte"];
 function goalsSoonView() {
   return '<div class="soon card"><span class="soon-ic">' + ICON("piggy") + '</span><span class="soon-tag">Pas encore disponible</span><h2>Objectifs</h2>' +
     '<p>Bientôt, tu pourras créer tes objectifs : un voyage, un apport, un nouvel ordinateur… Robby calculera combien mettre de côté chaque mois et l\'ajoutera à tes budgets.</p></div>';
@@ -3771,7 +3778,7 @@ function voyView() {
       '<div class="v-two">' + fld("budget", "Budget du voyage") + fld("saved", "Déjà mis de côté") + '</div>' +
       (voy.people >= 2 && voy.share && voy.share < 1 ? '<p class="v-sub">' + esc(shareLabel({ people: voy.people, share: voy.share })) + ' : ta part est de ' + vnum(Math.round(voy.budget * voy.share)) + ' €.</p>' : '') +
       '<div class="v-calc" id="vcalc">' + vcalcHtml() + '</div>' +
-      '<p class="v-sub">Robby ajoute une enveloppe « Voyage à ' + esc(d.name) + ' » à tes prochains budgets, dans Projets personnels, jusqu\'à ton départ. Tu la retrouves aussi dans Réglages, avec tes dépenses récurrentes.</p>' +
+      '<p class="v-sub">Robby ajoute une enveloppe « Voyage à ' + esc(d.name) + ' » à tes prochains budgets, dans Projets personnels, jusqu\'à ton départ. Tu la retrouves aussi dans tes dépenses récurrentes (menu Plus).</p>' +
       '<button type="button" class="btn primary v-cta" data-voy="save"' + (voy.budget > 0 ? '' : ' disabled') + '>' + (vplan().ok ? 'Ajouter à mes budgets' : 'Enregistrer le voyage') + '</button></div>';
   }
   const e = voyEstimate(d), max = Math.max(...e.rows.map(r => r.v));
