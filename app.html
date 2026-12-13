@@ -1390,6 +1390,11 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 
 :root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .hm-go,:root[data-theme="dark"] .validbox .btn.primary{background:#ecebe8!important;color:#141414!important;border-color:#ecebe8!important;box-shadow:none!important}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary,:root:not([data-theme="light"]) .hm-go,:root:not([data-theme="light"]) .validbox .btn.primary{background:#ecebe8!important;color:#141414!important;border-color:#ecebe8!important;box-shadow:none!important}}
+
+/* mascotte : entièrement dans la carte, bas fondu, sans bordure sous Robby */
+.rm-top { margin: -6px 0 -14px 0 !important; }
+.rm-img { -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); margin-right: -4px; }
+.v-hero, :root .v-hero { border: 0 !important; }
 </style>
 </head>
 <body>
