@@ -318,7 +318,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .locked .row select.grp:hover { color: var(--muted); }
 .locked .bank button { cursor: default; min-width: 5rem; }
 .locked .bank button[aria-pressed="false"] { display: none; }
-.locked .row.nobank .bank::after { content: "Sans banque"; font-size: 0.78rem; color: var(--muted); padding: 4px 10px; }
+.locked .row.nobank .bank::after { content: "Aucune banque"; font-size: 0.78rem; color: var(--muted); padding: 4px 10px; }
 .locked .income-field { border-bottom-color: transparent; }
 .locked .notes textarea { background: none; resize: none; }
 .bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--sunk); gap: 2px; }
@@ -2564,7 +2564,7 @@ function bankControl(e, locked) {
   if (locked || list.length <= 3) {
     return '<div class="bank" role="group" aria-label="Banque">' + list.map(b => '<button type="button" data-act="bank" data-bank="' + esc(b.id) + '" style="--dot:' + b.color + '" aria-pressed="' + (known && e.bank === b.id) + '">' + esc(b.name) + '</button>').join("") + '</div>';
   }
-  return '<div class="bank"><select class="banksel" aria-label="Banque"><option value="">Sans banque</option>' + list.map(b => '<option value="' + esc(b.id) + '"' + (known && e.bank === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>').join("") + '</select></div>';
+  return '<div class="bank"><select class="banksel" aria-label="Banque"><option value="">Aucune banque</option>' + list.map(b => '<option value="' + esc(b.id) + '"' + (known && e.bank === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>').join("") + '</select></div>';
 }
 
 const mobileMQ = window.matchMedia("(max-width: 640px)");
@@ -2572,7 +2572,7 @@ const isMobile = () => mobileMQ.matches;
 const envIcHtml = e => '<span class="xp-ic row-ic" style="--c:' + groupOf(e.group).color + '">' + ICON(envIcon(e)) + '</span>';
 function mobileRowView(e) {
   const b = bankList().find(x => x.id === e.bank);
-  const badge = !banks.length ? '<span></span>' : b ? '<span class="mbadge"><i class="dot" style="background:' + b.color + '"></i>' + esc(b.name) + '</span>' : '<span class="mbadge none">Sans banque</span>';
+  const badge = !banks.length || (!b && work && work.validated && !(e.amount > 0)) ? '<span></span>' : b ? '<span class="mbadge"><i class="dot" style="background:' + b.color + '"></i>' + esc(b.name) + '</span>' : '<span class="mbadge none">Aucune banque</span>';
   return '<div class="row mrow hasic" data-id="' + esc(e.id) + '" data-act="sheet-open" role="button" tabindex="0" aria-label="Modifier ' + esc(e.name || "l'enveloppe") + '">' + envIcHtml(e) +
     '<span class="nm' + (e.name ? '' : ' empty') + '">' + esc(e.name || "Sans nom") + '</span>' + badge + '<span class="mval">' + money(e.amount) + '</span></div>';
 }
@@ -2629,7 +2629,7 @@ function renderLive() {
   $("#sBar").innerHTML = barHtml(t);
   renderMini(t, rest, st);
   if (banks.length) $("#sBanks").innerHTML = bankList().map(b => '<span><i class="dot" style="background:' + b.color + '"></i>' + esc(b.name) + ' <b>' + money(t.bank[b.id]) + '</b></span>').join("") +
-    (t.bank.none > 0 ? '<span><i class="dot" style="background:var(--line)"></i>Sans banque <b>' + money(t.bank.none) + '</b></span>' : '');
+    (t.bank.none > 0 ? '<span><i class="dot" style="background:var(--line)"></i>Aucune banque <b>' + money(t.bank.none) + '</b></span>' : '');
   GROUPS.forEach(g => { const el = document.querySelector('[data-gtot="' + g.id + '"]'); if (el) el.textContent = money(t.by[g.id]); });
   const p = prevMonthId(), pm = p && months[p];
   work.envelopes.forEach(e => {
@@ -2700,7 +2700,7 @@ function reportsView() {
     cmpPrev += '<div class="card rp-card"><span class="hm-lbl2">Par rapport à ' + esc(pn) + '</span>' + rowsC + '</div>';
   }
   // 3. by bank
-  const cols = bl.concat(t.bank.none > 0 ? [{ id: "none", name: "Sans banque", color: "var(--line)" }] : []);
+  const cols = bl.concat(t.bank.none > 0 ? [{ id: "none", name: "Aucune banque", color: "var(--line)" }] : []);
   if (cols.length && t.total > 0) {
     const env = (m.envelopes || []).filter(e => e.amount > 0);
     byBank += '<div class="card rp-card"><span class="hm-lbl2">Répartition par banque</span><div class="rp-stack">' +
@@ -2809,14 +2809,14 @@ function recItemView(r) {
   const b = bankList().find(x => x.id === r.bank);
   return '<button type="button" class="recitem" data-act="rec-open" data-rid="' + esc(r.id) + '" aria-label="Modifier ' + esc(r.name || "la dépense") + '">' +
     '<span class="rn">' + esc(r.name || "Sans nom") + (r.until ? '<small class="ru">jusqu\'en ' + esc(label(r.until).toLowerCase()) + '</small>' : '') + '</span>' +
-    (banks.length ? '<span class="rb">' + (b ? '<i class="dot" style="background:' + b.color + '"></i>' + esc(b.name) : 'Sans banque') + '</span>' : '<span></span>') +
+    (banks.length ? '<span class="rb">' + (b ? '<i class="dot" style="background:' + b.color + '"></i>' + esc(b.name) : 'Aucune banque') + '</span>' : '<span></span>') +
     '<span class="ra">' + money(parse(r.amount)) + '</span><span class="rc">›</span></button>';
 }
 const PCHEV = '<svg class="pchev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function pselBank(bankId) {
   const b = bankList().find(x => x.id === bankId);
-  return '<div class="psel-wrap"><button type="button" class="psel" data-psel="recbank" data-val="' + esc(b ? b.id : "") + '" aria-haspopup="listbox" aria-expanded="false" aria-label="Banque : ' + esc(b ? b.name : "Sans banque") + '">' +
-    '<i class="dot' + (b ? '' : ' none') + '"' + (b ? ' style="background:' + b.color + '"' : '') + '></i><span>' + esc(b ? b.name : "Sans banque") + '</span>' + PCHEV + '</button></div>';
+  return '<div class="psel-wrap"><button type="button" class="psel" data-psel="recbank" data-val="' + esc(b ? b.id : "") + '" aria-haspopup="listbox" aria-expanded="false" aria-label="Banque : ' + esc(b ? b.name : "Aucune banque") + '">' +
+    '<i class="dot' + (b ? '' : ' none') + '"' + (b ? ' style="background:' + b.color + '"' : '') + '></i><span>' + esc(b ? b.name : "Aucune banque") + '</span>' + PCHEV + '</button></div>';
 }
 function pselCat(groupId) {
   const g = GROUPS.find(x => x.id === groupId);
@@ -2832,7 +2832,7 @@ function openPmenu(btn) {
   const items = kind === "exc"
     ? EXC.filter(x => !(wiz && wiz.a.exc && wiz.a.exc[x.k] != null)).map(x => ({ v: x.k, label: x.k, mark: "" }))
     : kind === "recbank"
-    ? bankList().map(b => ({ v: b.id, label: b.name, mark: '<i class="dot" style="background:' + b.color + '"></i>' })).concat([{ sep: true }, { v: "", label: "Sans banque", mark: '<i class="dot none"></i>' }])
+    ? bankList().map(b => ({ v: b.id, label: b.name, mark: '<i class="dot" style="background:' + b.color + '"></i>' })).concat([{ sep: true }, { v: "", label: "Aucune banque", mark: '<i class="dot none"></i>' }])
     : GROUPS.filter(g => !REC_DEFAULT_GROUPS.includes(g.id)).map(g => ({ v: g.id, label: g.label, mark: '<i class="sq" style="background:' + g.color + '"></i>' }));
   const m = document.createElement("div");
   m.className = "pmenu" + (kind === "exc" ? " pills" : ""); m.setAttribute("role", "listbox");
@@ -2861,7 +2861,7 @@ document.addEventListener("click", e => { if (!e.target.closest(".psel-wrap")) c
 document.addEventListener("keydown", e => { if (e.key === "Escape" && mainEl.querySelector(".pmenu")) { const b = mainEl.querySelector('.psel[aria-expanded="true"]'); closePmenus(); if (b) b.focus(); } });
 function recRowView(r) {
   const gOpts = GROUPS.map(g => '<option value="' + g.id + '"' + ((r.group || "fixe") === g.id ? ' selected' : '') + '>' + esc(g.label) + '</option>').join("");
-  const bOpts = '<option value="">Sans banque</option>' + bankList().map(b => '<option value="' + esc(b.id) + '"' + (r.bank === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>').join("");
+  const bOpts = '<option value="">Aucune banque</option>' + bankList().map(b => '<option value="' + esc(b.id) + '"' + (r.bank === b.id ? ' selected' : '') + '>' + esc(b.name) + '</option>').join("");
   return '<div class="recrow" data-rid="' + esc(r.id) + '">' +
     '<input type="text" class="recname" data-rec="name" value="' + esc(r.name || "") + '" placeholder="Intitulé" aria-label="Intitulé" maxlength="60">' +
     '<input class="recamt" data-rec="amount" inputmode="decimal" value="' + esc(show(r.amount)) + '" placeholder="0 €" aria-label="Montant">' +
@@ -2891,7 +2891,7 @@ function settingsView() {
     '<div class="card panel"><h2>Mes banques</h2><p>Associe une banque à chaque enveloppe pour savoir combien virer sur chacune.</p>' +
       (bl.length ? '<ul class="banklist">' + bl.map(b => '<li><i class="dot" style="background:' + b.color + '"></i><input value="' + esc(b.name) + '" data-bank-name="' + esc(b.id) + '" aria-label="Nom de la banque" maxlength="40"><button class="btn danger" data-act="bank-del" data-bank="' + esc(b.id) + '">Retirer</button></li>').join("") + '</ul>' : '<p>Aucune banque pour l\'instant.</p>') +
       '<form class="inline-form" id="bankForm"><input id="bankNew" placeholder="Ajouter une banque" aria-label="Nom de la nouvelle banque" maxlength="40"><button class="btn" type="submit">Ajouter</button></form>' +
-      '<p style="font-size:.8rem">Si tu retires une banque, les enveloppes qui l\'utilisaient passent en « Sans banque ».</p></div>' +
+      '<p style="font-size:.8rem">Si tu retires une banque, les enveloppes qui l\'utilisaient passent en « Aucune banque ».</p></div>' +
     '<div class="card panel"><h2>Importer une sauvegarde</h2><p>Récupère des budgets enregistrés dans un fichier de sauvegarde Robby\'s Money.</p>' +
       '<div class="btnrow"><button class="btn" data-act="import">Choisir un fichier</button></div></div>' +
     '<div class="muted-links"><a href="./">Accueil</a><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></div>' +
@@ -3080,7 +3080,7 @@ function renderRecChoices() {
   const list = bankList();
   $("#recBankField").hidden = !list.length;
   $("#recBanks").innerHTML = list.map(b => '<button type="button" data-bank="' + esc(b.id) + '" aria-pressed="' + (recEdit.bank === b.id) + '"><i class="dot" style="background:' + b.color + '"></i><span>' + esc(b.name) + '</span></button>').join("") +
-    '<button type="button" data-bank="" aria-pressed="' + (!list.some(b => b.id === recEdit.bank)) + '"><i class="dot" style="background:var(--line)"></i><span>Sans banque</span></button>';
+    '<button type="button" data-bank="" aria-pressed="' + (!list.some(b => b.id === recEdit.bank)) + '"><i class="dot" style="background:var(--line)"></i><span>Aucune banque</span></button>';
 }
 function openRec(r, group) {
   recEdit = r ? { id: r.id, isNew: false, group: r.group || "fixe", bank: r.bank || "" } : { id: uid(), isNew: true, group: group || "fixe", bank: "" };
@@ -3130,7 +3130,7 @@ function renderSheetBanks() {
   const list = bankList();
   $("#shBankField").hidden = !list.length;
   $("#shBanks").innerHTML = list.map(b => '<button type="button" data-bank="' + esc(b.id) + '" aria-pressed="' + (sheetBank === b.id) + '"><i class="dot" style="background:' + b.color + '"></i><span>' + esc(b.name) + '</span></button>').join("") +
-    '<button type="button" data-bank="" aria-pressed="' + (!list.some(b => b.id === sheetBank)) + '"><i class="dot" style="background:var(--line)"></i><span>Sans banque</span></button>';
+    '<button type="button" data-bank="" aria-pressed="' + (!list.some(b => b.id === sheetBank)) + '"><i class="dot" style="background:var(--line)"></i><span>Aucune banque</span></button>';
 }
 function openSheet(env, isNew) {
   if (!work || work.validated) return;
@@ -3282,7 +3282,7 @@ function homeView() {
   // projects
   loadDest();
   const trips = recurring.filter(r => r.trip && r.trip.month >= cur).sort((a, b) => a.trip.month.localeCompare(b.trip.month));
-  const tripHtml = trips.map(r => {
+  const tripHtml = trips.slice(0, 1).map(r => {
     const t = r.trip, x = tripInfo(t), got = vsavedFor(r), pc = Math.min(100, Math.max(3, Math.round(got / Math.max(1, t.budget) * 100)));
     const [ty, tm] = t.month.split("-").map(Number), nm = (ty - now.getFullYear()) * 12 + tm - 1 - now.getMonth();
     const soon = nm <= 0 ? "ce mois-ci" : nm === 1 ? "le mois prochain" : "dans " + nm + " mois";
