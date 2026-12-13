@@ -1266,6 +1266,23 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 .v-dc.v-flag { width: 64px; height: 48px; border-radius: 12px; }
 .hm-trip { grid-template-columns: 56px minmax(0, 1fr); }
 .hm-dc.hm-flag { width: 56px; height: 42px; border-radius: 11px; }
+
+/* accueil : ajouter une dépense + voyages */
+.rm-add { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 12px 28px -20px rgba(80,40,160,.4); }
+.rm-addb { display: flex; align-items: center; gap: 14px; background: none; border: none; padding: 0; text-align: left; color: var(--ink); }
+.rm-addb b { display: block; font-family: var(--font-display); font-size: 1.08rem; } .rm-addb small { color: var(--muted); font-size: .8rem; }
+.rm-plus { width: 52px; height: 52px; flex: none; border-radius: 17px; background: linear-gradient(135deg,#ffc85a,#ffa726); color: #3b2300; display: grid; place-items: center; font: 800 1.9rem/1 var(--font-display); box-shadow: 0 10px 20px -10px rgba(255,167,38,.9); }
+.rm-chips { display: flex; gap: 7px; }
+.rm-chips button { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; border: none; border-radius: 99px; padding: 9px 6px; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: .78rem; }
+.rm-chips button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rm-chips .ico { width: 16px; height: 16px; flex: none; }
+.rm-sec { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 2px -4px; }
+.rm-sec h3 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; } .rm-sec a { color: var(--accent); font-weight: 800; font-size: .84rem; text-decoration: none; }
+.rm-trip { position: relative; display: block; height: 160px; border-radius: 24px; overflow: hidden; color: #fff; text-decoration: none; background: linear-gradient(160deg, var(--c), #23144c); }
+.rm-trip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rm-tb { position: absolute; inset: 0; padding: 14px 16px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(to top, rgba(20,8,50,.88), rgba(20,8,50,0) 65%); }
+.rm-tb small { font-size: .72rem; font-weight: 700; letter-spacing: .03em; color: rgba(255,255,255,.85); } .rm-tb b { font-family: var(--font-display); font-size: 1.25rem; letter-spacing: -.02em; }
+.rm-pb { display: block; height: 6px; border-radius: 99px; background: rgba(255,255,255,.25); margin-top: 8px; overflow: hidden; } .rm-pb i { display: block; height: 100%; border-radius: 99px; background: #fff; }
+.rm-tag { position: absolute; top: 12px; right: 12px; z-index: 1; background: rgba(255,255,255,.92); color: #1e1240; font-weight: 800; font-size: .74rem; padding: 5px 10px; border-radius: 99px; }
 </style>
 </head>
 <body>
@@ -2233,11 +2250,11 @@ function expensesView() {
   });
   return html + '</div>';
 }
-function openExpSheet(month, x) {
+function openExpSheet(month, x, envId) {
   const td = todayDate(), def = monthIdOf(td) === month ? isoDay(td) : month + "-01";
   const envs = spendEnvs(month);
   expSheet = x ? { month, id: x.id, isNew: false, amount: String(x.amount).replace(".", ","), env: x.env, note: x.note || "", date: x.date }
-    : { month, id: uid(), isNew: true, amount: "", env: (envs[0] || {}).id || "", note: "", date: def };
+    : { month, id: uid(), isNew: true, amount: "", env: (envs.find(e => e.id === envId) || envs[0] || {}).id || "", note: "", date: def };
   renderExpSheet();
   setTimeout(() => { const a = $("#xsAmt"); if (a) a.focus(); }, 60);
 }
@@ -3037,18 +3054,26 @@ function homeView() {
   const happy = cta[1] === "Voir mon budget";
   // projects
   loadDest();
-  const trips = recurring.filter(r => r.trip);
-  const tripHtml = trips.length ? trips.slice(0, 3).map(r => {
-    const t = r.trip, x = tripInfo(t), got = vsavedFor(r);
-    return '<a class="hm-trip" href="#voyages" data-home="trip" data-rid="' + esc(r.id) + '">' + (x.flag ? '<span class="hm-dc hm-flag">' + x.flag + '</span>' : '<span class="hm-dc" style="background:' + x.color + '">' + esc(x.code) + '</span>') + '<span class="hm-tb"><span class="hm-tt"><b>' + esc(x.name) + '</b><small>' + esc(label(t.month).toLowerCase()) + '</small></span><span class="hm-bar"><i style="width:' + Math.min(100, Math.max(3, Math.round(got / Math.max(1, t.budget) * 100))) + '%"></i></span><small><b>' + money(got) + '</b> sur ' + money(t.budget) + '</small></span></a>';
-  }).join("") : '<p class="hm-empty">Aucun projet pour l\'instant. <a href="#voyages">Estimer un voyage</a></p>';
+  const trips = recurring.filter(r => r.trip && r.trip.month >= cur).sort((a, b) => a.trip.month.localeCompare(b.trip.month));
+  let tripHtml = "";
+  if (trips.length) {
+    const r = trips[0], t = r.trip, x = tripInfo(t), got = vsavedFor(r), pc = Math.min(100, Math.max(3, Math.round(got / Math.max(1, t.budget) * 100)));
+    const [ty, tm] = t.month.split("-").map(Number), nm = (ty - now.getFullYear()) * 12 + tm - 1 - now.getMonth();
+    const soon = nm <= 0 ? "ce mois-ci" : nm === 1 ? "le mois prochain" : "dans " + nm + " mois";
+    const pic = t.dest ? '<img src="img/dest/' + esc(t.dest) + '.webp" alt="" loading="lazy">' : '';
+    tripHtml = '<div class="rm-sec"><h3>Tes voyages</h3>' + (trips.length > 1 ? '<a href="#voyages">Tout voir</a>' : '') + '</div>' +
+      '<a class="rm-trip" href="#voyages" data-home="trip" data-rid="' + esc(r.id) + '" style="--c:' + esc(x.color || "#6d3df0") + '">' + pic + '<span class="rm-tag">' + esc(soon) + '</span>' +
+      '<span class="rm-tb"><small>' + esc(label(t.month).toUpperCase()) + ' · ' + money(got) + ' SUR ' + money(t.budget) + '</small><b>' + esc(r.name || ("Voyage à " + x.name)) + '</b><span class="rm-pb"><i style="width:' + pc + '%"></i></span></span></a>';
+  }
+  const envs = hasBudget(cur) ? spendEnvs(cur) : [];
+  const addHtml = envs.length ? '<div class="rm-add"><button type="button" class="rm-addb" data-home="expense"><span class="rm-plus" aria-hidden="true">+</span><span><b>Ajouter une dépense</b><small>Robby la range dans la bonne enveloppe</small></span></button>' +
+    '<div class="rm-chips">' + envs.slice(0, 3).map(e => '<button type="button" data-home="expense" data-env="' + esc(e.id) + '">' + ICON(envIcon(e)) + '<span>' + esc(e.name || "Sans nom") + '</span></button>').join("") + '</div></div>' : '';
   return '<div class="home">' +
-    '<div class="hm-head"><span class="brand rm-brand"><img class="logo" src="img/robby-logo.webp" alt="" width="38" height="38"><span class="bn">Robby\'s <i>Money</i></span></span>' +
+    '<div class="hm-head">' +
       '<button type="button" class="rep-btn hm-rb" data-home="search" aria-label="Rechercher">' + ICON("search") + '</button><a class="rep-btn hm-rb" href="#rapports" aria-label="Voir les rapports">' + ICON("trend") + '</a></div>' +
-    (hasBudget(cur) && spendEnvs(cur).length ? '<button type="button" class="hm-field" data-home="expense"><span>Ajouter une dépense…</span><i aria-hidden="true">+</i></button>' : '') +
     '<div class="hm-next"><span class="hm-lbl hm-kick">Prochaine étape · ' + esc(kick) + '</span><div class="rm-top"><div class="rm-txt"><b class="hm-nt">' + esc(head) + '</b><span class="hm-nl">' + esc(line) + '</span></div>' +
       '<img class="rm-img" src="img/robby-' + (happy ? 'fier' : 'motive') + '.webp" alt=""></div>' +
-      '<button type="button" class="hm-go" data-home="' + cta[0] + '" data-month="' + M + '">' + esc(cta[1]) + '</button></div></div>';
+      '<button type="button" class="hm-go" data-home="' + cta[0] + '" data-month="' + M + '">' + esc(cta[1]) + '</button></div>' + addHtml + tripHtml + '</div>';
 }
 mainEl.addEventListener("click", e => {
   const b = e.target.closest("[data-home]"); if (!b || page !== "accueil") return;
@@ -3056,7 +3081,7 @@ mainEl.addEventListener("click", e => {
   if (a === "go") { goTo(b.dataset.month); location.hash = "finances"; return; }
   if (a === "bilan") { openBilan(b.dataset.month); return; }
   if (a === "search") { openSearch(true); return; }
-  if (a === "expense") { openExpSheet(monthIdOf(todayDate())); return; }
+  if (a === "expense") { openExpSheet(monthIdOf(todayDate()), null, b.dataset.env); return; }
   if (a === "trip") {
     e.preventDefault();
     const r = recurring.find(x => x.id === b.dataset.rid); if (!r || !r.trip) return;
