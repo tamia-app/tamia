@@ -1019,16 +1019,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: rgb
 .v-cd { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; margin-top: 2px; }
 .v-cd .v-dc { grid-row: span 2; } .v-cd b { font-family: var(--font-display); font-size: 1.05rem; } .v-cd .v-cc { grid-column: 2; font-size: .78rem; color: var(--muted); } .v-cd .linkbtn { grid-row: 1 / 3; grid-column: 3; color: #f2f2ef; }
 .v-hero { position: relative; height: 180px; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,.09); background: linear-gradient(180deg, #2a1d12 0%, #3a2613 55%, #1b1b1a 100%); margin-bottom: 4px; }
-.vh-sun { position: absolute; right: 40px; top: 34px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, rgba(240,164,50,.95) 0, rgba(240,164,50,0) 68%); }
-.vh-cloud { position: absolute; height: 10px; border-radius: 99px; background: rgba(242,242,239,.08); animation: vhCl 9s linear infinite; }
-.vh-cloud.c1 { top: 36px; width: 80px; } .vh-cloud.c2 { top: 70px; width: 120px; animation-delay: -4.5s; }
-@keyframes vhCl { from { transform: translateX(110vw); } to { transform: translateX(-160px); } }
-.vh-rw { position: absolute; left: 0; right: 0; bottom: 48px; height: 2px; background: repeating-linear-gradient(90deg, rgba(242,242,239,.35) 0 14px, transparent 14px 26px); animation: vhRw .9s linear infinite; }
-@keyframes vhRw { to { background-position: -26px 0; } }
-.vh-plane { position: absolute; left: -44px; bottom: 50px; width: 36px; height: 36px; fill: #f2f2ef; animation: vhTake 5s cubic-bezier(.45,0,.3,1) infinite; }
-@keyframes vhTake { 0% { transform: translate(0,0) rotate(0); } 35% { transform: translate(140px,0) rotate(0); } 70% { transform: translate(290px,-70px) rotate(-18deg); } 100% { transform: translate(520px,-150px) rotate(-22deg); } }
 .vh-txt { position: absolute; left: 18px; top: 16px; } .vh-txt span { display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: #f2c48a; } .vh-txt b { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; letter-spacing: -.035em; color: #f2f2ef; }
-@media (prefers-reduced-motion: reduce) { .vh-plane, .vh-cloud, .vh-rw { animation: none; } .vh-plane { transform: translate(170px,-40px) rotate(-14deg); } }
 .v-kick { margin: 8px 4px -8px; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: #b9c3d6; }
 .v-start { display: flex; flex-direction: column; gap: 8px; }
 .voy .v-sl { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; border-radius: 18px; padding: 13px 16px; text-align: left; font: inherit; cursor: pointer; }
@@ -1321,6 +1312,11 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 :root:not([data-theme="light"]) .v-ic{background:#2f2645!important;color:#cbb8ff!important}
 :root:not([data-theme="light"]) body[data-page="voyages"] .subnav .tabs a[aria-current="page"]{background:linear-gradient(135deg,#8b5cf6,#6d3df0)!important;color:#fff!important}
 }
+
+/* bannière Voyages : carte du monde en fond, sans animation */
+.vh-map { position: absolute; inset: -10px -40px -10px -30px; background: url("img/carte-monde.svg") center 40% / cover no-repeat; opacity: .16; pointer-events: none; }
+.v-hero { min-height: 200px; }
+.rm-hero { height: 100%; right: 0; }
 </style>
 </head>
 <body>
@@ -3426,9 +3422,7 @@ function voyView() {
   if (voy.step === "tbudget") return tripBudgetView();
   if (voy.step === "tinfo") { const r = tripOf(); if (!r) { voy = VOY0(); return voyView(); } return '<div class="voy">' + vtop('Informations') + tripInfosHtml(r) + '</div>'; }
   if (voy.step === "home") {
-    return '<div class="voy"><div class="v-hero" aria-hidden="false"><img class="rm-hero" src="img/robby-voyage.webp" alt=""><span class="vh-rw"></span>' +
-      '<svg class="vh-plane" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(90 12 12)" d="M12 2.5c.9 0 1.5 1 1.5 2.2V9l7 4.2v2l-7-2.2v4.3l2 1.6v1.6l-3.5-1-3.5 1v-1.6l2-1.6V13l-7 2.2v-2l7-4.2V4.7c0-1.2.6-2.2 1.5-2.2z"/></svg>' +
-      '<div class="vh-txt"><span>Nouveau voyage</span><b>Où part-on ?</b></div></div><div class="v-start">' +
+    return '<div class="voy"><div class="v-hero" aria-hidden="false"><span class="vh-map" aria-hidden="true"></span><img class="rm-hero" src="img/robby-voyage.webp?v=2" alt=""><div class="vh-txt"><span>Nouveau voyage</span><b>Où part-on ?</b></div></div><div class="v-start">' +
       '<button type="button" class="vg v-sl" data-voy="estimate"><span class="v-ic">' + ICON("plane") + '</span><span><b>Estimer un voyage</b><small>Robby calcule le budget pour toi</small></span><span class="v-arr">›</span></button>' +
       '<button type="button" class="vg v-sl" data-voy="custom"><span class="v-ic">' + ICON("palm") + '</span><span><b>Créer un voyage</b><small>Tu choisis toi-même les montants</small></span><span class="v-arr">›</span></button></div>' +
       vtripsHtml() + '</div>';
