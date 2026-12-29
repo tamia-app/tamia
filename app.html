@@ -332,7 +332,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .btn.danger:hover { border-color: var(--bad); color: var(--bad); }
 
 /* Envelope groups */
-.groups { display: flex; flex-direction: column; gap: 16px; }
+.groups { display: flex; flex-direction: column; gap: var(--gap); }
 .group { padding: 6px 0 8px; }
 .bank { display: inline-flex; background: var(--sunk); border-radius: 8px; padding: 2px; gap: 2px; }
 .bank button { border: none; background: none; color: var(--muted); font-size: 0.78rem; font-weight: 500; padding: 4px 10px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; }
@@ -458,7 +458,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .panel { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .panel h2 { font-family: var(--font-display); font-size: 1.1rem; margin: 0; letter-spacing: -0.01em; }
 .fin-seg { margin-bottom: 12px; }
-.xp { display: flex; flex-direction: column; gap: 10px; --xp-bar: #d8d5ce; }
+.xp { display: flex; flex-direction: column; gap: var(--gap); --xp-bar: #d8d5ce; }
 :root[data-theme="dark"] .xp { --xp-bar: #3a3a37; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .xp { --xp-bar: #3a3a37; } }
 .xp-head { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
 .xp-ht > div { display: flex; flex-direction: column; gap: 2px; }
@@ -516,7 +516,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .xs-del { border: none; background: none; color: #d9574a; font: inherit; font-weight: 700; padding: 4px; cursor: pointer; }
 .xs-warn { margin: 0; text-align: center; font-size: .88rem; color: var(--muted); }
 body.xs-open { overflow: hidden; }
-.rp { gap: 12px; }
+.rp { gap: var(--gap); }
 .rp-seg { grid-column: 1 / -1; display: flex; background: var(--sunk); border-radius: 99px; padding: 3px; }
 .rp-seg button { flex: 1; border: none; background: none; font: inherit; font-weight: 700; font-size: .86rem; color: var(--muted); padding: 8px 0; border-radius: 99px; cursor: pointer; }
 .rp-seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
@@ -794,7 +794,7 @@ a.inline { color: var(--accent); }
 .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .inline-form { display: flex; gap: 8px; flex-wrap: wrap; }
 .inline-form input { flex: 1; min-width: 10rem; }
-.settings { display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+.settings { display: flex; flex-direction: column; gap: var(--gap); max-width: 760px; }
 .settings p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 .banklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .banklist li { display: flex; align-items: center; gap: 10px; }
@@ -883,7 +883,7 @@ body[data-page="voyages"] main { position: relative; z-index: 1; color-scheme: d
 body[data-page="voyages"] .subnav .tabs { background: rgba(30,30,29,.62); border-color: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 14px 32px -12px rgba(0,0,0,.7); }
 body[data-page="voyages"] .subnav .tabs a { color: #a3a39c; }
 body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: rgba(255,255,255,.14); color: #f2f2ef; }
-.voy { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.voy { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--gap); }
 .voy .vg { background: rgba(18,18,18,.32); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); border: 1px solid rgba(255,255,255,.14); color: #f2f2ef;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 14px 30px -16px rgba(0,0,0,.7); }
 .voy .btn.primary { background: #f2f2ef; color: #121212; border-color: #f2f2ef; }
@@ -912,7 +912,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: rgb
 .v-prog { display: flex; gap: 4px; } .v-prog i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); } .v-prog i.on { background: #f0a432; }
 .v-recap { display: flex; justify-content: space-around; border-radius: 16px; padding: 9px; font-size: .86rem; color: var(--muted); }
 .v-recap b { color: #f2f2ef; font-family: var(--font-display); font-size: 1.02rem; }
-.v-q { margin: 6px 0 2px; font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; letter-spacing: -.03em; line-height: 1.15; }
+.v-q { margin: 6px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; letter-spacing: -.03em; line-height: 1.15; }
 .v-field { display: flex; flex-direction: column; gap: 4px; border-radius: 16px; padding: 10px 14px; }
 .v-field small { color: var(--muted); font-size: .76rem; font-weight: 600; }
 .v-field select { background: none; border: none; color: #f2f2ef; font: inherit; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; padding: 2px 0; outline: none; }
@@ -986,7 +986,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: rgb
 .voy .xp { --xp-bar: rgba(255,255,255,.14); }
 .ti-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .ti-two .tb-strip { gap: 4px; } .ti-two .tb-cell b { font-size: 1.35rem; }
 .ti-sub { font-size: .82rem; color: var(--muted); }
-.v-shares { display: flex; flex-direction: column; gap: 8px; } .v-share { grid-template-columns: minmax(0, 1fr); }
+.v-shares { display: flex; flex-direction: column; gap: var(--gap); } #vcShare { display: flex; flex-direction: column; gap: var(--gap-lbl); } #vcShare:empty { display: none; } .v-share { grid-template-columns: minmax(0, 1fr); }
 .tx-tip { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; border-radius: 16px; padding: 12px 14px; font-size: .84rem; line-height: 1.4; color: #d6dbe6; border-color: rgba(240,164,50,.35) !important; }
 .tx-tip .ico { width: 20px; height: 20px; color: #f0a432; } .tx-tip b { color: #f2f2ef; }
 .tx-row { cursor: default; }
@@ -1093,7 +1093,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: rgb
 .v-big em { font-style: normal; font-size: .9rem; font-weight: 600; color: var(--muted); }
 
 /* Accueil */
-.home { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.home { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--gap); }
 .hm-date { margin: 4px 2px 0; font-size: .82rem; font-weight: 600; color: var(--muted); }
 .hm-hi { margin: 0 2px 4px; font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; letter-spacing: -.035em; }
 .hm-ink { background: #121212; color: #f2f2ef; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 14px 28px -16px rgba(0,0,0,.6); }
@@ -1415,7 +1415,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 }
 
 /* ---------- crédits ---------- */
-.ln { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.ln { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--gap); }
 .ln-empty { padding: 26px 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .ln-empty > .ico { width: 34px; height: 34px; color: var(--accent); }
 .ln-empty h2 { margin: 0; font-family: var(--font-display); } .ln-empty p { margin: 0 0 6px; color: var(--muted); line-height: 1.45; }
@@ -1508,8 +1508,6 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 
 /* voyages : option choisie bien visible (encadré + coche) */
 .voy .vg.on { position: relative; }
-.voy .v-opt.on { padding-right: 46px; }
-.voy .v-opt.on::after { content: ""; position: absolute; right: 14px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #f0a432 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4 4L18.5 8'/%3E%3C/svg%3E") center / 13px no-repeat; }
 :root[data-theme="dark"] .voy .vg.on, :root:not([data-theme="light"]) .voy .vg.on { border-color: rgba(242,242,239,.8) !important; box-shadow: inset 0 0 0 1px rgba(242,242,239,.8) !important; background: #312e2b !important; }
 :root[data-theme="light"] .voy .vg.on { border-color: #1f1f1f !important; box-shadow: inset 0 0 0 1px #1f1f1f !important; background: #f6f5f4 !important; }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .voy .vg.on { border-color: #1f1f1f !important; box-shadow: inset 0 0 0 1px #1f1f1f !important; background: #f6f5f4 !important; } }
@@ -1518,6 +1516,11 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 .tx-add span { font-size: 1.15rem; line-height: 1; }
 .tx-row { width: 100%; font: inherit; color: inherit; background: none; border: 0; text-align: left; cursor: pointer; }
 .xs-hint { margin: -2px 2px 0; font-size: .78rem; color: var(--muted); line-height: 1.35; }
+
+/* espacements identiques partout : 12 px entre deux blocs, 8 px entre un titre de section et ce qu'il annonce */
+:root { --gap: 12px; --gap-lbl: 8px; }
+.voy > .v-lbl, .xp > .xp-day, .voy > .v-q { margin-bottom: calc(var(--gap-lbl) - var(--gap)); }
+.xp-day { padding-top: 6px; }
 </style>
 </head>
 <body>
@@ -2663,7 +2666,7 @@ function financesView() {
   const mName = label(current).split(" ")[0];
   const vShort = work.validatedAt ? new Date(work.validatedAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }).replace(".", "") : "";
   const vcard = locked ? '<div class="vcard"><div class="vc-t"><em>' + (work.bilan ? 'Bilan fait' : 'Budget validé') + (vShort ? ' · ' + esc(vShort) : '') + '</em><b>' + esc(mName) + ' est bouclé&nbsp;!</b><span>' + (work.bilan ? 'Le mois est clôturé, bravo.' : 'Chaque euro est à sa place. Note tes dépenses au fil du mois pour rester dans tes budgets.') + '</span></div></div>' : '';
-  let html = '<div class="' + (locked ? 'locked' : '') + '" style="display:flex;flex-direction:column;gap:16px">' + banner + vcard +
+  let html = '<div class="' + (locked ? 'locked' : '') + '" style="display:flex;flex-direction:column;gap:var(--gap)">' + banner + vcard +
     '<div class="card strip"><div class="strip-top"><div class="strip-row">' +
       '<div class="cell"><label for="income" class="eyebrow">Montant à répartir</label><div class="income-field"><input id="income" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(show(work.income)) + '"><span>€</span></div></div>' +
       '<div class="cell"><span class="eyebrow">Réparti</span><span class="val num" id="sAlloc"></span></div>' +
