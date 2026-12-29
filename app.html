@@ -1505,6 +1505,19 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 .ti2-sv b { display: block; font-family: var(--font-display); font-size: 1.35rem; margin-top: 3px; }
 .ti2-sv b em { font-style: normal; font-size: .95rem; color: var(--ti2-mut); font-weight: 600; }
 .ti2-sv p { margin: 3px 0 0; font-size: .86rem; color: var(--ti2-mut); } .ti2-sv p i { font-style: normal; font-weight: 700; color: #e08a1e; }
+
+/* voyages : option choisie bien visible (encadré + coche) */
+.voy .vg.on { position: relative; }
+.voy .v-opt.on { padding-right: 46px; }
+.voy .v-opt.on::after { content: ""; position: absolute; right: 14px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #f0a432 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4 4L18.5 8'/%3E%3C/svg%3E") center / 13px no-repeat; }
+:root[data-theme="dark"] .voy .vg.on, :root:not([data-theme="light"]) .voy .vg.on { border-color: rgba(242,242,239,.8) !important; box-shadow: inset 0 0 0 1px rgba(242,242,239,.8) !important; background: #312e2b !important; }
+:root[data-theme="light"] .voy .vg.on { border-color: #1f1f1f !important; box-shadow: inset 0 0 0 1px #1f1f1f !important; background: #f6f5f4 !important; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .voy .vg.on { border-color: #1f1f1f !important; box-shadow: inset 0 0 0 1px #1f1f1f !important; background: #f6f5f4 !important; } }
+/* voyages : ajouter une dépense */
+.tx-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 12px 0 4px; padding: 14px; border: 0; border-radius: 16px; background: #f0a432; color: #1f1f1f; font: inherit; font-weight: 700; font-size: .98rem; cursor: pointer; }
+.tx-add span { font-size: 1.15rem; line-height: 1; }
+.tx-row { width: 100%; font: inherit; color: inherit; background: none; border: 0; text-align: left; cursor: pointer; }
+.xs-hint { margin: -2px 2px 0; font-size: .78rem; color: var(--muted); line-height: 1.35; }
 </style>
 </head>
 <body>
@@ -2411,7 +2424,9 @@ const SPEND_GROUPS = ["courant", "plaisir", "imprevu", "fixe", "abonnement", "pr
 // A trip planned in Voyages for month `id` gets its own spending category that month: its expenses count in « Dépensé »
 // but are paid by the trip savings, so they don't reduce the budget's « reste ».
 const TRIP_G = { id: "voyage", label: "Voyage", color: "#f0a432" };
-const tripEnvs = id => recurring.filter(r => r.trip && r.trip.month === id).map(r => {
+const tripExpIn = id => recurring.filter(r => r.trip && Array.isArray(r.trip.expenses)).reduce((a, r) => a.concat(r.trip.expenses.filter(x => (x.date || "").slice(0, 7) === id).map(x => Object.assign({}, x, { env: "trip:" + r.id, own: r.id }))), []);
+const tripExpAll = r => { const env = "trip:" + r.id, old = []; Object.keys(months).forEach(id => expOf(id).forEach(x => { if (x.env === env) old.push(Object.assign({}, x, { month: id })); })); return (r.trip.expenses || []).map(x => Object.assign({}, x, { own: r.id })).concat(old); };
+const tripEnvs = id => recurring.filter(r => r.trip && (r.trip.month === id || (r.trip.expenses || []).some(x => (x.date || "").slice(0, 7) === id))).map(r => {
   return { id: "trip:" + r.id, name: tripInfo(r.trip).name, group: "voyage", trip: true, amount: tripPart(r.trip) };
 });
 const gOfEnv = e => e && e.trip ? TRIP_G : groupOf(e && e.group);
@@ -2509,7 +2524,7 @@ function expDayLabel(day) {
 }
 function expensesView() {
   if (recurring.some(r => r.trip)) loadDest();
-  const id = current, envs = spendEnvs(id), all = expOf(id).slice();
+  const id = current, envs = spendEnvs(id), all = expOf(id).concat(tripExpIn(id));
   const envById = {}; (work.envelopes || []).concat(tripEnvs(id)).forEach(e => { envById[e.id] = e; });
   const gOf = x => envById[x.env] ? gOfEnv(envById[x.env]) : null;
   const isTrip = x => String(x.env).startsWith("trip:");
@@ -2544,7 +2559,7 @@ function expensesView() {
     const st = g.items.reduce((a, x) => a + (x.amount || 0), 0);
     html += '<div class="xp-day"><span class="hm-lbl2">' + esc(expDayLabel(g.d)) + ' · ' + money2(st) + '</span></div><div class="card xp-list">' + g.items.map(x => {
       const e = envById[x.env], gg = gOf(x);
-      return '<button type="button" class="xp-it" data-act="xp-edit" data-xid="' + esc(x.id) + '"><span class="xp-ic" style="--c:' + icCol(e, gg ? gg.color : 'var(--muted)') + '">' + icInner(e) + '</span><span class="xp-n"><b>' + esc(x.note || (e ? e.name : "Dépense")) + '</b><small>' + esc(e ? (e.trip ? (x.note ? e.name : 'Voyage') : (x.note ? e.name + ' · ' : '') + (gg ? gg.label : '')) : 'Enveloppe supprimée') + '</small></span><span class="xp-a num">− ' + money2(x.amount) + '</span></button>';
+      return '<button type="button" class="xp-it" data-act="xp-edit" data-xid="' + esc(x.id) + '"' + (x.own ? ' data-trip="' + esc(x.own) + '"' : '') + '><span class="xp-ic" style="--c:' + icCol(e, gg ? gg.color : 'var(--muted)') + '">' + icInner(e) + '</span><span class="xp-n"><b>' + esc(x.note || (e ? e.name : "Dépense")) + '</b><small>' + esc(e ? (e.trip ? (x.note ? e.name : 'Voyage') : (x.note ? e.name + ' · ' : '') + (gg ? gg.label : '')) : 'Enveloppe supprimée') + '</small></span><span class="xp-a num">− ' + money2(x.amount) + '</span></button>';
     }).join("") + '</div>';
   });
   return html + '</div>';
@@ -2557,23 +2572,36 @@ function openExpSheet(month, x, envId) {
   renderExpSheet();
   setTimeout(() => { const a = $("#xsAmt"); if (a) a.focus(); }, 60);
 }
+function openTripExp(r, x) {
+  const L = tripEnvs0(r);
+  expSheet = x ? { trip: r.id, month: x.date.slice(0, 7), id: x.id, isNew: false, amount: String(x.amount).replace(".", ","), env: x.tenv || "", note: x.note || "", date: x.date }
+    : { trip: r.id, month: "", id: uid(), isNew: true, amount: "", env: (L[0] || {}).id || "", note: "", date: isoDay(todayDate()) };
+  renderExpSheet();
+  setTimeout(() => { const a = $("#xsAmt"); if (a) a.focus(); }, 60);
+}
 function renderExpSheet() {
   let ov = $("#xsOv");
   if (!expSheet) { if (ov) ov.remove(); document.body.classList.remove("xs-open"); return; }
   if (!ov) { ov = document.createElement("div"); ov.id = "xsOv"; ov.className = "xs-ov"; document.body.appendChild(ov); ov.addEventListener("click", expSheetClick); ov.addEventListener("input", expSheetInput); }
   document.body.classList.add("xs-open");
-  const S = expSheet, envs = spendEnvs(S.month), [Y, M] = S.month.split("-").map(Number), cur = envs.find(x => x.id === S.env);
-  const amt = parse(S.amount), left = cur ? envLeft(S.month, cur, S.id, amt) : null;
-  const pick = cur ? '<span class="xs-pi" style="--c:' + icCol(cur, gOfEnv(cur).color) + '">' + icInner(cur) + '</span><span class="xs-pn"><b>' + esc(cur.name || "Sans nom") + '</b><small>' + esc(gOfEnv(cur).label) + ' · reste ' + money2(envLeft(S.month, cur, S.id, 0)) + '</small></span>' : '<span class="xs-pn"><b>Choisir une enveloppe</b></span>';
+  const S = expSheet, T = S.trip && recurring.find(r => r.id === S.trip && r.trip);
+  if (S.trip && !T) { expSheet = null; renderExpSheet(); return; }
+  const envs = T ? tripEnvs0(T).map(e => ({ id: e.id, name: e.name || tcat(e.cat).label, amount: e.amount || 0, tc: tcat(e.cat), te: e })) : spendEnvs(S.month);
+  const [Y, M] = (T ? "2000-01" : S.month).split("-").map(Number), cur = envs.find(x => x.id === S.env);
+  const eCol = e => e.tc ? e.tc.color : eCol(e), eIc = e => e.tc ? ICON(tripEnvIc(e.te)) : eIc(e), eLab = e => e.tc ? e.tc.label : eLab(e);
+  const eLeft = (e, extra) => e.tc ? e.amount - tripExpAll(T).filter(x => x.tenv === e.id && x.id !== S.id).reduce((a, x) => a + (x.amount || 0), 0) - (extra || 0) : envLeft(S.month, e, S.id, extra);
+  const amt = parse(S.amount), left = cur ? eLeft(cur, amt) : null;
+  const dm = (S.date || "").slice(0, 7), tnote = T && dm.length === 7 ? '<p class="xs-hint">' + (hasBudget(dm) ? 'Elle apparaît aussi dans tes dépenses ' + (/^[aeiou]/.test(monthName(dm)) ? 'd\'' : 'de ') + esc(monthName(dm)) + '.' : 'Elle apparaîtra dans tes dépenses ' + (/^[aeiou]/.test(monthName(dm)) ? 'd\'' : 'de ') + esc(monthName(dm)) + ' dès que ce mois aura un budget.') + '</p>' : '';
+  const pick = cur ? '<span class="xs-pi" style="--c:' + eCol(cur) + '">' + eIc(cur) + '</span><span class="xs-pn"><b>' + esc(cur.name || "Sans nom") + '</b><small>' + esc(eLab(cur)) + ' · reste ' + money2(eLeft(cur, 0)) + '</small></span>' : '<span class="xs-pn"><b>Choisir une enveloppe</b></span>';
   ov.innerHTML = '<div class="xs" role="dialog" aria-modal="true" aria-label="' + (S.isNew ? 'Nouvelle dépense' : 'Modifier la dépense') + '"><span class="xs-grab"></span>' +
     '<button type="button" class="xs-x" data-xs="close" aria-label="Fermer">×</button>' +
     '<span class="xs-title">' + (S.isNew ? 'Nouvelle dépense' : 'Modifier la dépense') + '</span>' +
     '<label class="xs-amt" for="xsAmt"><input id="xsAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S.amount) + '"><span>€</span></label>' +
     (envs.length ? '<button type="button" class="xs-pick' + (S.pickOpen ? ' open' : '') + '" data-xs="pick" aria-expanded="' + !!S.pickOpen + '">' + pick + '<span class="xs-chev">›</span></button>' +
-      (S.pickOpen ? '<div class="xs-list" role="listbox">' + envs.map(e => '<button type="button" role="option" aria-selected="' + (S.env === e.id) + '" data-xenv="' + esc(e.id) + '"' + (S.env === e.id ? ' class="on"' : '') + '><span class="xs-pi" style="--c:' + icCol(e, gOfEnv(e).color) + '">' + icInner(e) + '</span><span class="xs-pn"><b>' + esc(e.name || "Sans nom") + '</b><small>' + esc(gOfEnv(e).label) + '</small></span><span class="xs-left">reste ' + money2(envLeft(S.month, e, S.id, 0)) + '</span></button>').join("") + '</div>' : '')
-      : '<p class="xs-warn">Ajoute d\'abord des enveloppes à ton budget de ' + esc(monthName(S.month)) + '.</p>') +
-    '<div class="xs-row"><input id="xsNote" maxlength="60" placeholder="Note (facultatif) · ex. Boulangerie" value="' + esc(S.note) + '"><input id="xsDate" type="date" aria-label="Date" min="' + S.month + '-01" max="' + S.month + '-' + pad2(new Date(Y, M, 0).getDate()) + '" value="' + esc(S.date) + '"></div>' +
-    '<button type="button" class="xs-save" data-xs="save"' + (amt > 0 && S.env ? '' : ' disabled') + '>' + (S.isNew ? 'Ajouter' : 'Enregistrer') + (left !== null && amt > 0 ? ' · ' + (left >= 0 ? (cur.name || "l'enveloppe") + ' : reste ' + money2(left) : 'dépasse de ' + money2(-left)) : '') + '</button>' +
+      (S.pickOpen ? '<div class="xs-list" role="listbox">' + envs.map(e => '<button type="button" role="option" aria-selected="' + (S.env === e.id) + '" data-xenv="' + esc(e.id) + '"' + (S.env === e.id ? ' class="on"' : '') + '><span class="xs-pi" style="--c:' + eCol(e) + '">' + eIc(e) + '</span><span class="xs-pn"><b>' + esc(e.name || "Sans nom") + '</b><small>' + esc(eLab(e)) + '</small></span><span class="xs-left">reste ' + money2(eLeft(e, 0)) + '</span></button>').join("") + '</div>' : '')
+      : (T ? '<p class="xs-warn">Ajoute d\'abord des enveloppes au budget du voyage.</p>' : '<p class="xs-warn">Ajoute d\'abord des enveloppes à ton budget de ' + esc(monthName(S.month)) + '.</p>')) +
+    '<div class="xs-row"><input id="xsNote" maxlength="60" placeholder="Note (facultatif) · ex. Boulangerie" value="' + esc(S.note) + '"><input id="xsDate" type="date" aria-label="Date"' + (T ? '' : ' min="' + S.month + '-01" max="' + S.month + '-' + pad2(new Date(Y, M, 0).getDate()) + '"') + ' value="' + esc(S.date) + '"></div>' + tnote +
+    '<button type="button" class="xs-save" data-xs="save"' + (amt > 0 && S.env && (!T || /^\d{4}-\d{2}-\d{2}$/.test(S.date || "")) ? '' : ' disabled') + '>' + (S.isNew ? 'Ajouter' : 'Enregistrer') + (left !== null && amt > 0 ? ' · ' + (left >= 0 ? (cur.name || "l'enveloppe") + ' : reste ' + money2(left) : 'dépasse de ' + money2(-left)) : '') + '</button>' +
     (S.isNew ? '' : '<button type="button" class="xs-del" data-xs="del">Supprimer la dépense</button>') + '</div>';
   fitAmt();
 }
@@ -2592,7 +2620,7 @@ function expSheetInput(e) {
   if (!expSheet) return;
   if (e.target.id === "xsAmt") { expSheet.amount = e.target.value; const pos = e.target.selectionStart; renderExpSheet(); const a = $("#xsAmt"); a.focus(); try { a.setSelectionRange(pos, pos); } catch (er) {} }
   if (e.target.id === "xsNote") expSheet.note = e.target.value;
-  if (e.target.id === "xsDate") expSheet.date = e.target.value;
+  if (e.target.id === "xsDate") { expSheet.date = e.target.value; if (expSheet.trip) renderExpSheet(); }
 }
 function expSheetClick(e) {
   if (e.target.id === "xsOv") { expSheet = null; renderExpSheet(); return; }
@@ -2602,6 +2630,16 @@ function expSheetClick(e) {
   const a = b.dataset.xs, S = expSheet;
   if (a === "close") { expSheet = null; renderExpSheet(); return; }
   if (a === "pick") { S.pickOpen = !S.pickOpen; renderExpSheet(); return; }
+  if (S.trip) {
+    const r = recurring.find(x => x.id === S.trip && x.trip); if (!r) return;
+    const L = (r.trip.expenses || []).filter(x => x.id !== S.id);
+    if (a === "save") { const amount = Math.round(parse(S.amount) * 100) / 100; if (!(amount > 0) || !S.env || !/^\d{4}-\d{2}-\d{2}$/.test(S.date || "")) return;
+      L.push({ id: S.id, amount, tenv: S.env, note: (S.note || "").trim().slice(0, 60), date: S.date, at: new Date().toISOString() }); }
+    else if (a !== "del") return;
+    const nr = Object.assign({}, r, { trip: Object.assign({}, r.trip, { expenses: L.sort((x, y) => x.date.localeCompare(y.date)) }) });
+    saveRecurring(recurring.map(x => x.id === r.id ? nr : x)).then(() => setSync(a === "del" ? "Dépense supprimée" : "Dépense enregistrée"));
+    expSheet = null; renderExpSheet(); render(); return;
+  }
   const list = expOf(S.month).slice();
   if (a === "del") { saveExpenses(S.month, list.filter(x => x.id !== S.id)); expSheet = null; renderExpSheet(); render(); return; }
   if (a === "save") {
@@ -3619,18 +3657,20 @@ const tripPart = t => Math.round((t.budget || 0) * tripShare(t));
 const shareOpts = n => n === 2 ? [[.5, "Moitié-moitié", "Chacun paie 50 %"], [1, "Je paie tout", "Le voyage est entièrement à ma charge"], [.7, "Je paie environ 70 %", "L'autre voyageur paie environ 30 %"], [.3, "Je paie environ 30 %", "L'autre voyageur paie environ 70 %"]]
   : [[Math.round(1 / n * 1000) / 1000, "Parts égales", "Le budget est divisé entre les " + n + " voyageurs"], [1, "Je paie tout", "Le voyage est entièrement à ma charge"]];
 const shareLabel = t => { const sh = tripShare(t); if (!t || (t.people || 1) < 2 || sh === 1) return "Tu paies tout"; if (sh === .5) return "Moitié-moitié"; if (sh === .7) return "Tu paies environ 70 %"; if (sh === .3) return "Tu paies environ 30 %"; return "Parts égales entre " + t.people; };
+// what this trip already has in budgets (every month that has a budget, past or future): those months stay as they are
+const tripPlanned = rid => !rid ? 0 : Object.keys(months).reduce((a, id) => a + ((months[id] && months[id].envelopes) || []).filter(x => x.rid === rid).reduce((b, x) => b + parse(x.amount), 0), 0);
+// months before departure that don't have a budget yet: the monthly amount is spread on them only
+function tripFreeMonths(until) { const out = []; let id = monthIdOf(todayDate()); for (let k = 0; id <= until && k < 60; k++) { if (!hasBudget(id)) out.push(id); id = shiftMonth(id, 1); } return out; }
 function vplan() {
-  const now = monthIdOf(todayDate());
-  const start = hasBudget(now) ? shiftMonth(now, 1) : now;
-  const sh = voy.people >= 2 && voy.share ? voy.share : 1;
-  const n = vmonthsBetween(start, voy.month), need = Math.max(0, Math.round(voy.budget * sh) - voy.saved);
-  return { start, n, need, monthly: n > 0 ? Math.ceil(need / n / 5) * 5 : 0, ok: n > 0 && need > 0 };
+  const sh = voy.people >= 2 && voy.share ? voy.share : 1, free = voy.month ? tripFreeMonths(voy.month) : [];
+  const planned = tripPlanned(voy.trip), n = free.length, need = Math.max(0, Math.round(voy.budget * sh) - voy.saved - planned);
+  return { start: free[0] || voy.month, n, need, planned, monthly: n > 0 ? Math.ceil(need / n / 5) * 5 : 0, ok: n > 0 && need > 0 };
 }
 function vcalcHtml() {
   const p = vplan();
   if (p.n <= 0) return '<span>Ton départ est trop proche</span><small>Robby ne peut plus mettre de côté chaque mois avant ' + esc(monthName(voy.month)) + '.</small>';
   if (!p.need) return '<span>À mettre de côté</span><b>0 €</b><small>Tu as déjà tout mis de côté, bon voyage !</small>';
-  return '<span>À mettre de côté</span><b>' + vnum(p.monthly) + ' € <em>par mois</em></b><small>pendant ' + p.n + ' mois, ' + (p.n > 1 ? 'de ' + esc(monthName(p.start)) + ' à ' + esc(monthName(voy.month)) : 'en ' + esc(monthName(p.start))) + '</small>';
+  return '<span>À mettre de côté</span><b>' + vnum(p.monthly) + ' € <em>par mois</em></b><small>pendant ' + p.n + ' mois, ' + (p.n > 1 ? 'de ' + esc(monthName(p.start)) + ' à ' + esc(monthName(voy.month)) : 'en ' + esc(monthName(p.start))) + (p.planned > 0 ? ', en plus des ' + vnum(p.planned) + ' € déjà prévus dans tes budgets' : '') + '</small>';
 }
 function vprojBox(r) {
   const t = r.trip, got = vsavedFor(r);
@@ -3659,6 +3699,16 @@ function voySave() {
   item.trip.envelopes = tripDefaultEnvs(item);
   saveRecurring(recurring.concat([item])).then(() => { voy.trip = item.id; voyGo("result"); setSync(ready ? "Voyage enregistré" : "Projet ajouté à tes budgets"); });
 }
+function voyUpdate() {
+  const r = vtrip(), d = vdest(); if (!r || !d) return;
+  if (voy.people >= 2 && !(voy.share && shareOpts(voy.people).some(o => o[0] === voy.share))) { voy.share = null; voy.after = "update"; voyGo("share"); return; }
+  const e = voyEstimate(d), t = r.trip, mode = voy.mode || "avion";
+  const same = [t.dest, t.month, t.days, t.people, t.style, t.dep, t.mode || "avion"].join("|") === [d.id, voy.month, voy.days, voy.people, voy.style, voy.from, mode].join("|");
+  const nr = Object.assign({}, r, { name: "Voyage à " + d.name, trip: Object.assign({}, t, { dest: d.id, month: voy.month, days: voy.days, people: voy.people, style: voy.style, dep: voy.from, mode, budget: vr50((e.low + e.high) / 2), share: voy.people >= 2 ? voy.share : 1 }) });
+  if (!same) nr.trip.envelopes = tripDefaultEnvs(nr);
+  tripRetarget(nr);
+  saveRecurring(recurring.map(x => x.id === r.id ? nr : x)).then(() => { voy = Object.assign(VOY0(), { trip: r.id }); voyGo("tbudget"); setSync("Voyage mis à jour"); });
+}
 /* ---------- budget of one trip: envelopes in travel categories ---------- */
 const TCATS = [{ id: "transport", label: "Transport", color: "#6b8fd6", ic: "plane" }, { id: "logement", label: "Logement", color: "#a993e6", ic: "home" }, { id: "repas", label: "Repas", color: "#5fb67f", ic: "cutlery" },
   { id: "activites", label: "Activités", color: "#f0a432", ic: "landmark" }, { id: "shopping", label: "Shopping et souvenirs", color: "#ef7a68", ic: "gift" }, { id: "imprevus", label: "Imprévus", color: "#b08a64", ic: "question" }];
@@ -3680,10 +3730,9 @@ function tripDefaultEnvs(r) {
 const tripOf = () => voy.trip && recurring.find(r => r.id === voy.trip && r.trip);
 const tripEnvs0 = r => { const L = Array.isArray(r.trip.envelopes) ? r.trip.envelopes : (r.trip.envelopes = tripDefaultEnvs(r)); L.forEach(e => { if (e.name === "Marge") e.name = "Dépenses imprévues"; }); return L; };
 function tripRetarget(r) {
-  const now = monthIdOf(todayDate()), start = hasBudget(now) ? shiftMonth(now, 1) : now;
-  const base = (r.trip.saved || 0) + Object.keys(months).filter(id => id <= now).reduce((a, id) => a + (months[id].envelopes || []).filter(x => x.rid === r.id).reduce((b, x) => b + parse(x.amount), 0), 0);
-  const n = vmonthsBetween(start, r.trip.month), need = Math.max(0, tripPart(r.trip) - base);
-  if (n > 0 && need > 0) { r.ready = false; r.amount = Math.ceil(need / n / 5) * 5; if (!r.from || r.from < start) r.from = start; }
+  const free = tripFreeMonths(r.trip.month), n = free.length, need = Math.max(0, tripPart(r.trip) - (r.trip.saved || 0) - tripPlanned(r.id));
+  r.until = r.trip.month;
+  if (n > 0 && need > 0) { r.ready = false; r.amount = Math.ceil(need / n / 5) * 5; r.from = free[0]; }
   else { r.ready = true; r.amount = 0; }
 }
 let tripSaveT = null;
@@ -3731,19 +3780,16 @@ function tripInfosHtml(r) {
   return h + '<button type="button" class="vg v-sl" data-voy="tedit"><span class="v-ic">' + ICON("pen") + '</span><span><b>Modifier le voyage</b><small>' + (t.custom ? 'Destination, dates, voyageurs, budget' : 'Revoir l\'estimation de Robby') + '</small></span><span class="v-arr">›</span></button>';
 }
 function tripExpensesHtml(r) {
-  const t = r.trip, x = tripInfo(t), env = "trip:" + r.id, list = expOf(t.month).filter(e => e.env === env).sort((a, b) => (b.date + (b.at || "")).localeCompare(a.date + (a.at || "")));
+  const t = r.trip, x = tripInfo(t), envs = tripEnvs0(r), list = tripExpAll(r).sort((a, b) => (b.date + (b.at || "")).localeCompare(a.date + (a.at || "")));
   const total = list.reduce((a, e) => a + (e.amount || 0), 0), part = tripPart(t), rest = part - total;
-  const [Y, M] = t.month.split("-").map(Number), nd = new Date(Y, M, 0).getDate(), per = Array(nd).fill(0);
-  list.forEach(e => { const dd = +e.date.slice(8, 10); if (dd >= 1 && dd <= nd) per[dd - 1] += e.amount || 0; });
-  const mx = Math.max(1, ...per), bw = 100 / nd;
-  const bars = '<svg class="xp-bars" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">' + per.map((v, i) => '<rect x="' + (i * bw + bw * .18).toFixed(2) + '" y="' + (30 - Math.max(1.2, v / mx * 28)).toFixed(2) + '" width="' + (bw * .64).toFixed(2) + '" height="' + Math.max(1.2, v / mx * 28).toFixed(2) + '" rx=".6" fill="' + (v > 0 ? '#f0a432' : 'var(--xp-bar)') + '"/>').join("") + '</svg>';
   let h = '<div class="xp"><div class="card xp-head vg"><div class="xp-ht"><div><span class="hm-lbl2">Dépensé · ' + esc(x.name) + '</span><b class="xp-tot">' + money2(total) + '</b>' +
     '<span class="xp-sub">sur ' + money2(part) + ' prévus · ' + (rest >= 0 ? 'reste ' + money2(rest) : '<span class="xp-over">dépassé de ' + money2(-rest) + '</span>') + '</span></div></div></div></div>';
-  h += '<div class="vg tx-tip">' + ICON("bulb") + '<span>Ajoute tes dépenses depuis <b>Finances › Dépenses</b>, dans la catégorie « ' + esc(x.name) + ' » de ' + esc(monthName(t.month)) + '. Elles s\'affichent ici automatiquement.</span></div>';
-  if (!list.length) return h + '<p class="v-hint" style="margin-top:4px">Aucune dépense pour l\'instant.</p>';
+  h += '<button type="button" class="tx-add" data-voy="texpadd"><span>＋</span>Ajouter une dépense</button>';
+  if (!list.length) return h + '<p class="v-hint" style="margin-top:4px">Aucune dépense pour l\'instant. Chaque dépense apparaît aussi dans les dépenses du mois de sa date, dès que ce mois a un budget.</p>';
   const days = []; list.forEach(e => { const l = days[days.length - 1]; if (l && l.d === e.date) l.items.push(e); else days.push({ d: e.date, items: [e] }); });
-  return h + days.map(g => '<p class="v-lbl">' + esc(expDayLabel(g.d)) + ' · ' + money2(g.items.reduce((a, e) => a + (e.amount || 0), 0)) + '</p><div class="vg tb-grp">' +
-    g.items.map(e => '<div class="tb-row tx-row"><span class="xp-ic" style="--c:#f0a432">' + ICON("plane") + '</span><span class="tb-nm"><b>' + esc(e.note || x.name) + '</b><small>' + esc(x.name) + '</small></span><span class="tb-va">− ' + money2(e.amount) + '</span></div>').join("") + '</div>').join("");
+  return h + days.map(g => '<p class="v-lbl">' + esc(expDayLabel(g.d)) + (g.d.slice(0, 4) !== String(todayDate().getFullYear()) ? ' ' + g.d.slice(0, 4) : '') + ' · ' + money2(g.items.reduce((a, e) => a + (e.amount || 0), 0)) + '</p><div class="vg tb-grp">' +
+    g.items.map(e => { const te = envs.find(y => y.id === e.tenv), c = te ? tcat(te.cat) : TCATS[0];
+      return '<button type="button" class="tb-row tx-row" data-voy="texp" data-xid="' + esc(e.id) + '"' + (e.own ? '' : ' data-month="' + esc(e.month) + '"') + '><span class="xp-ic" style="--c:' + c.color + '">' + ICON(te ? tripEnvIc(te) : "plane") + '</span><span class="tb-nm"><b>' + esc(e.note || (te ? te.name : x.name)) + '</b><small>' + esc(te ? (e.note ? te.name + ' · ' : '') + c.label : x.name) + '</small></span><span class="tb-va">− ' + money2(e.amount) + '</span></button>'; }).join("") + '</div>').join("");
 }
 function tripBudgetView() {
   const r = tripOf(); if (!r) { voy = VOY0(); return voyView(); }
@@ -3781,7 +3827,8 @@ function voyCustomSave() {
   const cd = vdest(), name = cd ? cd.name : ""; if (!cd || !voy.month || !(voy.budget > 0)) return;
   const p = vplan(), ready = !p.ok, old = voy.trip && recurring.find(r => r.id === voy.trip);
   const item = { id: old ? old.id : uid(), name: "Voyage à " + name, amount: ready ? 0 : p.monthly, group: "projets", bank: old ? old.bank : lastBankFor("Voyage à " + name), est: false, from: p.start, until: voy.month, ready,
-    trip: { custom: true, name, dest: cd.id, month: voy.month, days: voy.days, people: voy.people, budget: voy.budget, saved: voy.saved, share: voy.people >= 2 ? (voy.share || 1) : 1, envelopes: old && old.trip.envelopes, createdAt: old ? old.trip.createdAt : new Date().toISOString() } };
+    trip: { custom: true, name, dest: cd.id, month: voy.month, days: voy.days, people: voy.people, budget: voy.budget, saved: voy.saved, share: voy.people >= 2 ? (voy.share || 1) : 1, createdAt: old ? old.trip.createdAt : new Date().toISOString() } };
+  if (old) ['envelopes', 'expenses'].forEach(k => { if (old.trip[k]) item.trip[k] = old.trip[k]; });
   saveRecurring(old ? recurring.map(r => r.id === old.id ? item : r) : recurring.concat([item])).then(() => { voy = VOY0(); voyGo("home"); setSync(ready ? "Voyage enregistré" : "Voyage ajouté à tes budgets"); });
 }
 function vtripsHtml() {
@@ -3887,7 +3934,7 @@ function voyView() {
     '<div class="vg v-total"><small>À prévoir pour ' + voy.people + ' · ' + voy.days + ' jours</small><b>' + vnum(e.low) + ' – ' + vnum(e.high) + ' €</b><span>Environ ' + vnum(e.perDay) + ' € par jour et par personne · ' + esc(monthName(voy.month)) + ', ' + DEST.seasonNames[e.season] + '</span></div>' +
     '<div class="vg v-posts">' + e.rows.map(r => '<div class="v-post"><span class="v-ic sm">' + ICON(r.ic) + '</span><div><div class="v-pl"><span>' + esc(r.t) + '</span><b>' + vnum(r.v) + ' €</b></div><div class="v-pb"><i style="width:' + Math.max(3, Math.round(r.v / max * 100)) + '%"></i></div></div></div>').join("") + '</div>' +
     '<p class="v-note">Estimation indicative, à partir de prix moyens relevés en ' + esc(upd) + '.</p>' +
-    modeNote + (vtrip() ? vprojBox(vtrip()) : '<p class="v-lbl">Enregistrer ce voyage</p><div class="v-start">' +
+    modeNote + (voy.editing && vtrip() ? '<button type="button" class="btn primary v-cta" data-voy="update">Enregistrer les modifications</button><p class="v-sub">Le voyage est mis à jour avec ce nouveau budget. Les mois qui ont déjà un budget ne changent pas : Robby recalcule l\'épargne des mois suivants.</p>' : vtrip() ? vprojBox(vtrip()) : '<p class="v-lbl">Enregistrer ce voyage</p><div class="v-start">' +
       '<button type="button" class="vg v-sl star" data-voy="project"><span class="v-ic">' + ICON("coins") + '</span><span><b>Mettre de côté chaque mois</b><small>Robby l\'ajoute à tes budgets jusqu\'au départ</small></span><span class="v-arr">›</span></button>' +
       '<button type="button" class="vg v-sl" data-voy="ready"><span class="v-ic">' + ICON("check") + '</span><span><b>J\'ai déjà le budget</b><small>Le voyage est enregistré, sans épargne mensuelle</small></span><span class="v-arr">›</span></button></div>' +
       '<p class="v-sub">Dans les deux cas, une catégorie « ' + esc(d.name) + ' » apparaîtra dans tes dépenses en ' + esc(monthName(voy.month)) + '.</p>') +
@@ -3931,12 +3978,15 @@ mainEl.addEventListener("click", e => {
   const b = e.target.closest("[data-voy]"); if (!b || page !== "voyages") return;
   const a = b.dataset.voy;
   if (a === "all") { voy.all = !voy.all; $("#voyRes").innerHTML = voyResults(); return; }
-  if (a === "pick") { voy.id = b.dataset.id; voy.month = ""; voy.style = ""; voy.from = ""; voy.fq = ""; voy.trip = null; voyGo("when"); return; }
+  if (a === "pick") { voy.id = b.dataset.id; voy.month = voy.editing ? voy.month : ""; voy.style = voy.editing ? voy.style : ""; voy.from = voy.editing ? voy.from : ""; voy.fq = ""; if (!voy.editing) voy.trip = null; voyGo("when"); return; }
   if (a === "trip") { const r = recurring.find(x => x.id === b.dataset.rid); if (!r || !r.trip) return;
     if (!b.dataset.open) { voy = Object.assign(VOY0(), { trip: r.id }); voyGo("tbudget"); return; }
+    if (!r.trip.custom) { voy = Object.assign(VOY0(), { id: r.trip.dest, month: r.trip.month, days: r.trip.days, people: r.trip.people, style: r.trip.style, mode: r.trip.mode || "avion", from: r.trip.dep, fq: "", trip: r.id, editing: true, share: r.trip.people >= 2 ? tripShare(r.trip) : null }); voyGo("when"); return; }
     if (r.trip.custom) { voy = Object.assign(VOY0(), { trip: r.id, share: r.trip.people >= 2 ? tripShare(r.trip) : null, id: r.trip.dest || null, q: r.trip.dest ? "" : (r.trip.name || ""), cname: r.trip.name, month: r.trip.month, days: r.trip.days, people: r.trip.people, budget: r.trip.budget, saved: r.trip.saved || 0 }); voyGo("custom"); return; } voy = Object.assign(VOY0(), { id: r.trip.dest, month: r.trip.month, days: r.trip.days, people: r.trip.people, style: r.trip.style, mode: r.trip.mode || "avion", from: r.trip.dep, trip: r.id }); voyGo("result"); return; }
   if (a === "tedit") { const r = tripOf(); if (!r) return; b.dataset.open = "1"; b.dataset.rid = r.id; b.dataset.voy = "trip"; b.click(); return; }
   if (a === "tinfo") { voyGo("tinfo"); return; }
+  if (a === "texpadd") { const r = tripOf(); if (r) openTripExp(r); return; }
+  if (a === "texp") { const r = tripOf(); if (!r) return; if (b.dataset.month) { const x = expOf(b.dataset.month).find(y => y.id === b.dataset.xid); if (x) openExpSheet(b.dataset.month, x); return; } const x = (r.trip.expenses || []).find(y => y.id === b.dataset.xid); if (x) openTripExp(r, x); return; }
   if (a === "ttab") { voy.ttab = b.dataset.v; render(); toTop(); return; }
   if (a === "tadd") { const r = tripOf(); if (!r) return; openTripSheet(r, { id: uid(), cat: b.dataset.cat, name: "", amount: 0 }, true); return; }
   if (a === "tdel") { voy.tdel = true; render(); return; }
@@ -3950,16 +4000,17 @@ mainEl.addEventListener("click", e => {
   if (a === "cchange") { voy.id = null; voy.q = ""; render(); setTimeout(() => { const i = $("#voyCQ"); if (i) i.focus(); }, 50); return; }
   if (a === "cshare") { voy.share = +b.dataset.v; const z = $("#vcShare"); if (z) z.innerHTML = vshareHtml(); const c = $("#vcalc"); if (c && voy.month) c.innerHTML = vcalcHtml(); const cs = mainEl.querySelector('[data-voy="csave"]'); if (cs) cs.disabled = !(vdest() && voy.month && voy.budget > 0); return; }
   if (a === "ready" || a === "project") { if (voy.people >= 2 && !voy.share) { voy.after = a; voyGo("share"); return; } vafter(a); return; }
-  if (a === "share") { voy.share = +b.dataset.v; mainEl.querySelectorAll('[data-voy="share"]').forEach(x => x.classList.toggle("on", x === b)); setTimeout(() => vafter(voy.after || "project"), 180); return; }
+  if (a === "share") { voy.share = +b.dataset.v; mainEl.querySelectorAll('[data-voy="share"]').forEach(x => x.classList.toggle("on", x === b)); setTimeout(() => voy.after === "update" ? voyUpdate() : vafter(voy.after || "project"), 180); return; }
   if (a === "save") { voySave(); return; }
   if (a === "unproject") { const id = voy.trip, wasCustom = voy.step === "custom"; saveRecurring(recurring.filter(x => x.id !== id)).then(() => { voy.trip = null; if (wasCustom) { voy = VOY0(); voyGo("home"); } else render(); setSync("Voyage retiré"); }); return; }
-  if (a === "back") { if (voy.step === "tinfo") { voyGo("tbudget"); return; } if (voy.step === "tbudget" || voy.step === "custom" || voy.step === "search" || (voy.trip && voy.step === "result")) { voy = VOY0(); voyGo("home"); return; } voyGo({ when: "search", style: "when", how: "style", from: "how", thinking: "from", result: "from", project: "result", share: "result", tinfo: "tbudget" }[voy.step] || "home"); return; }
+  if (a === "back") { if (voy.step === "tinfo") { voyGo("tbudget"); return; } if (voy.trip && (voy.step === "custom" || (voy.editing && voy.step === "when"))) { const id = voy.trip; voy = Object.assign(VOY0(), { trip: id }); voyGo("tinfo"); return; } if (voy.step === "tbudget" || voy.step === "custom" || voy.step === "search" || (voy.trip && voy.step === "result")) { voy = VOY0(); voyGo("home"); return; } voyGo({ when: "search", style: "when", how: "style", from: "how", thinking: "from", result: "from", project: "result", share: "result", tinfo: "tbudget" }[voy.step] || "home"); return; }
   if (a === "next") {
     const bad = ["days", "people"].find(k => { const n = voy[k], lim = k === "days" ? [2, 30] : [1, 9]; return !(n >= lim[0] && n <= lim[1]); });
     if (bad) { const er = $("#vnErr"); if (er) { er.hidden = false; er.textContent = bad === "days" ? "Indique une durée entre 2 et 30 jours." : "Indique entre 1 et 9 voyageurs."; } return; }
     if (voy.month) voyGo("style"); return;
   }
-  if (a === "edit") { voy.trip = null; voyGo("when"); return; }
+  if (a === "edit") { if (!voy.editing) voy.trip = null; voyGo("when"); return; }
+  if (a === "update") { voyUpdate(); return; }
   if (a === "reset") { voy = VOY0(); voyGo("search"); return; }
   if (a === "style" || a === "from" || a === "mode") {
     voy[a] = b.dataset.v;
@@ -4170,7 +4221,7 @@ mainEl.addEventListener("click", e => {
     const a = xa.dataset.act;
     if (a === "xp-filter") { expFilterOpen = !expFilterOpen; render(); }
     if (a === "xp-add") openExpSheet(current);
-    if (a === "xp-edit") { const x = expOf(current).find(y => y.id === xa.dataset.xid); if (x) openExpSheet(current, x); }
+    if (a === "xp-edit") { if (xa.dataset.trip) { const r = recurring.find(y => y.id === xa.dataset.trip && y.trip), x = r && (r.trip.expenses || []).find(y => y.id === xa.dataset.xid); if (x) openTripExp(r, x); return; } const x = expOf(current).find(y => y.id === xa.dataset.xid); if (x) openExpSheet(current, x); }
     return;
   }
   const rt = e.target.closest("[data-reptab]");
