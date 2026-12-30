@@ -1561,6 +1561,7 @@ body[data-page="voyages"] .subnav .tabs a[aria-current="page"] { background: lin
 .sm-verdict { padding: 0 4px; }
 .sm-apply-c { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
 .sm-btn2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); } .sm-del { color: #d0472f; }
+.sm-nmw { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; } .sm-nmw > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 </style>
 </head>
 <body>
@@ -2276,7 +2277,7 @@ function render() {
   if (page === "compte") { mainEl.innerHTML = accountView(); return; }
   if (page === "trophees") { mainEl.innerHTML = trophiesView(); return; }
   if (page === "credits") { mainEl.innerHTML = loansView(); return; }
-  if (page === "simulations") { mainEl.innerHTML = simsView(); sizeInput($("#smInc")); return; }
+  if (page === "simulations") { mainEl.innerHTML = simsView(); sizeInput($("#smInc")); const sx = simOpen && simOf(simOpen); if (sx) simStripUpdate(sx); return; }
   if (!profile) { mainEl.innerHTML = onboardingView(); return; }
   if (page === "accueil") { mainEl.innerHTML = homeView(); return; }
   if (page === "rapports") { mainEl.innerHTML = reportsView(); return; }
@@ -3292,7 +3293,7 @@ $("#recSheet").addEventListener("keydown", e => {
 });
 
 /* ---------- mobile envelope sheet ---------- */
-let sheetEnv = null, sheetIsNew = false, sheetBank = "", sheetTrip = null;
+let sheetEnv = null, sheetIsNew = false, sheetBank = "", sheetTrip = null, sheetSim = null;
 function openTripSheet(r, env, isNew) {
   sheetTrip = r; sheetEnv = env; sheetIsNew = isNew;
   $("#shName").value = env.name || ""; $("#shName").placeholder = "Ex. Restaurants";
@@ -3307,9 +3308,17 @@ function renderSheetBanks() {
   $("#shBanks").innerHTML = list.map(b => '<button type="button" data-bank="' + esc(b.id) + '" aria-pressed="' + (sheetBank === b.id) + '"><i class="dot" style="background:' + b.color + '"></i><span>' + esc(b.name) + '</span></button>').join("") +
     '<button type="button" data-bank="" aria-pressed="' + (!list.some(b => b.id === sheetBank)) + '"><i class="dot" style="background:var(--line)"></i><span>Aucune banque</span></button>';
 }
+function openSimSheet(x, env, isNew) {
+  sheetTrip = null; sheetSim = x; $("#shName").placeholder = "Ex. Loyer";
+  sheetEnv = env; sheetIsNew = isNew; sheetBank = env.bank || "";
+  $("#shName").value = env.name || ""; $("#shAmt").value = show(parse(env.amount) || 0);
+  $("#shGroup").innerHTML = GROUPS.map(g => '<option value="' + g.id + '"' + (g.id === groupOf(env.group).id ? ' selected' : '') + '>' + esc(g.label) + '</option>').join("");
+  renderSheetBanks(); $("#shDel").hidden = isNew; $("#sheet").hidden = false; document.body.style.overflow = "hidden";
+  setTimeout(() => { const f = isNew ? $("#shName") : $("#shAmt"); f.focus(); if (!isNew) f.select(); }, 60);
+}
 function openSheet(env, isNew) {
   if (!work || work.validated) return;
-  sheetTrip = null; $("#shName").placeholder = "Ex. Loyer";
+  sheetTrip = null; sheetSim = null; $("#shName").placeholder = "Ex. Loyer";
   sheetEnv = env; sheetIsNew = isNew; sheetBank = env.bank || "";
   $("#shName").value = env.name || "";
   $("#shAmt").value = show(env.amount);
@@ -3323,9 +3332,14 @@ function openSheet(env, isNew) {
 function closeSheet() {
   $("#sheet").hidden = true;
   document.body.style.overflow = "";
-  sheetEnv = null; sheetTrip = null;
+  sheetEnv = null; sheetTrip = null; sheetSim = null;
 }
 function saveSheet() {
+  if (sheetSim && sheetEnv) {
+    const x = sheetSim, upd = { id: sheetEnv.id, name: $("#shName").value.trim().slice(0, 60), group: $("#shGroup").value, bank: sheetBank, amount: Math.max(0, Math.round((parse($("#shAmt").value) || 0) * 100) / 100) };
+    x.envelopes = sheetIsNew ? (x.envelopes || []).concat([upd]) : (x.envelopes || []).map(y => y.id === upd.id ? upd : y);
+    simTouch(x); closeSheet(); saveSims(true); render(); return;
+  }
   if (sheetTrip && sheetEnv) {
     const r = sheetTrip, upd = { id: sheetEnv.id, cat: $("#shGroup").value, name: $("#shName").value.trim().slice(0, 40), amount: Math.max(0, parse($("#shAmt").value)) };
     if (!upd.name) upd.name = tcat(upd.cat).label;
@@ -3343,6 +3357,7 @@ $("#shSave").addEventListener("click", saveSheet);
 $("#shCancel").addEventListener("click", closeSheet);
 $("#shScrim").addEventListener("click", closeSheet);
 $("#shDel").addEventListener("click", () => {
+  if (sheetSim && sheetEnv) { const x = sheetSim, id = sheetEnv.id; x.envelopes = (x.envelopes || []).filter(y => y.id !== id); simTouch(x); closeSheet(); saveSims(true); render(); return; }
   if (sheetTrip && sheetEnv) { const r = sheetTrip, id = sheetEnv.id; r.trip.envelopes = tripEnvs0(r).filter(x => x.id !== id); closeSheet(); tripSave(r); render(); return; }
   if (!sheetEnv || !work) return;
   const id = sheetEnv.id;
@@ -3580,17 +3595,25 @@ function simStripHtml(x) {
     '<div class="cell"><span class="eyebrow">Réparti</span><span class="val num">' + money(n.tot) + '</span></div>' +
     '<div class="cell remain" data-state="' + stateOf(n.rest) + '"><span class="eyebrow">' + (n.rest < 0 ? 'Au-delà du budget' : 'Reste à répartir') + '</span><span class="val num">' + money(Math.abs(n.rest)) + '</span></div></div><div class="bar">' + bar + '</div>';
 }
+function simRow(x, e, byId) {
+  const b = bankList().find(y => y.id === e.bank), o = byId[e.id], a = parse(e.amount) || 0;
+  const tag = !o ? '<em class="sm-tag new">Nouveau</em>' : (parse(o.amount) || 0) !== a ? '<em class="sm-tag">avant ' + money(parse(o.amount) || 0) + '</em>' : '';
+  const badge = !banks.length ? '<span></span>' : b ? '<span class="mbadge"><i class="dot" style="background:' + b.color + '"></i>' + esc(b.name) + '</span>' : '<span class="mbadge none">Aucune banque</span>';
+  return '<div class="row mrow hasic" data-id="' + esc(e.id) + '" data-sim="eopen" role="button" tabindex="0" aria-label="Modifier ' + esc(e.name || "l'enveloppe") + '">' + envIcHtml(e) +
+    '<span class="nm sm-nmw' + (e.name ? '' : ' empty') + '"><span>' + esc(e.name || "Sans nom") + '</span>' + tag + '</span>' + badge + '<span class="mval">' + money(a) + '</span></div>';
+}
 function simBudgetHtml(x) {
   const B = simBase(x), byId = {}; B.envelopes.forEach(e => { byId[e.id] = e; });
   let h = '<div class="sm-ban"><span class="sm-bic">' + ICON("computer") + '</span><span><b>' + (x.base ? 'Basée sur ' + esc(label(x.base).toLowerCase()) : 'Partie de zéro') + '</b><span>Change ce que tu veux : tes vrais budgets ne bougent pas.</span></span></div>';
-  h += '<div class="card strip sm-strip" id="smStrip">' + simStripHtml(x) + '</div><div class="groups">';
+  h += '<div class="card strip sm-strip"><div class="strip-top"><div class="strip-row">' +
+    '<div class="cell"><label for="smInc" class="eyebrow">Montant à répartir</label><div class="income-field"><input id="smInc" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(show(parse(x.income) || 0)) + '"><span>€</span></div></div>' +
+    '<div class="cell"><span class="eyebrow">Réparti</span><span class="val num" id="smAlloc"></span></div>' +
+    '<div class="cell remain" id="smRemainCell"><span class="eyebrow" id="smRemainLbl">Reste à répartir</span><span class="val num" id="smRemain"></span></div>' +
+    '</div></div><div class="bar" id="smBar" role="img" aria-label="Part déjà répartie, par catégorie"></div><div class="banks" id="smBanks"' + (banks.length ? '' : ' hidden') + '></div></div><div class="groups">';
   GROUPS.forEach(g => {
     const L = (x.envelopes || []).filter(e => groupOf(e.group).id === g.id);
-    h += '<div class="card group"><div class="group-head"><span class="sw" style="background:' + g.color + '"></span><h2>' + esc(g.label) + '</h2><span class="tot num" data-smg="' + g.id + '">' + money(L.reduce((a, e) => a + (parse(e.amount) || 0), 0)) + '</span></div>' +
-      L.map(e => { const o = byId[e.id], a = parse(e.amount) || 0, tag = !o ? '<em class="sm-tag new">Nouveau</em>' : (parse(o.amount) || 0) !== a ? '<em class="sm-tag">avant ' + money(parse(o.amount) || 0) + '</em>' : '';
-        return '<div class="sm-row">' + envIcHtml(e) + '<span class="sm-nm"><input id="smN-' + esc(e.id) + '" data-sme="name" data-eid="' + esc(e.id) + '" maxlength="60" placeholder="Intitulé" value="' + esc(e.name || "") + '">' + tag + '</span>' +
-          '<span class="sm-am"><input id="smA-' + esc(e.id) + '" data-sme="amount" data-eid="' + esc(e.id) + '" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(a ? show(a) : "") + '"><span>€</span></span>' +
-          '<button type="button" class="sm-x" data-sim="edel" data-eid="' + esc(e.id) + '" aria-label="Retirer">×</button></div>'; }).join("") +
+    h += '<div class="card group"><div class="group-head"><span class="sw" style="background:' + g.color + '"></span><h2>' + esc(g.label) + '</h2><span class="tot num" data-smg="' + g.id + '"></span></div>' +
+      (L.length ? L.map(e => simRow(x, e, byId)).join("") : '<div class="empty-group">Aucune enveloppe dans cette catégorie.</div>') +
       '<button type="button" class="add" data-sim="eadd" data-group="' + g.id + '">+ Ajouter une enveloppe</button></div>';
   });
   return h + '</div><button type="button" class="sm-new sm-go" data-sim="tab" data-v="compare">Comparer avec ' + (x.base ? esc(label(x.base).toLowerCase()) : 'le budget de départ') + '</button>';
@@ -3610,12 +3633,15 @@ function simCompareHtml(x) {
   return h;
 }
 function simStripUpdate(x) {
-  const st = $("#smStrip"); if (!st) return;
-  const n = simNums(x), q = s => st.querySelector(s);
-  q(".cell:nth-child(2) .val").textContent = money(n.tot);
-  const r = q(".remain"); r.dataset.state = stateOf(n.rest); r.querySelector(".eyebrow").textContent = n.rest < 0 ? 'Au-delà du budget' : 'Reste à répartir'; r.querySelector(".val").textContent = money(Math.abs(n.rest));
-  const base = Math.max(n.inc, n.tot) || 1; q(".bar").innerHTML = GROUPS.map(g => { const v = (x.envelopes || []).filter(e => groupOf(e.group).id === g.id).reduce((a, e) => a + (parse(e.amount) || 0), 0); return v > 0 ? '<span style="width:' + (v / base * 100) + '%;background:' + g.color + '"></span>' : ''; }).join("");
-  GROUPS.forEach(g => { const el = mainEl.querySelector('[data-smg="' + g.id + '"]'); if (el) el.textContent = money((x.envelopes || []).filter(e => groupOf(e.group).id === g.id).reduce((a, e) => a + (parse(e.amount) || 0), 0)); });
+  if (!$("#smAlloc")) return;
+  const t = totals({ income: parse(x.income) || 0, envelopes: (x.envelopes || []).map(e => Object.assign({}, e, { amount: parse(e.amount) || 0 })) });
+  const rest = Math.round((t.income - t.total) * 100) / 100, st = stateOf(rest);
+  $("#smAlloc").textContent = money(t.total); $("#smRemain").textContent = money(Math.abs(rest));
+  $("#smRemainLbl").textContent = st === "bad" ? "Dépassement" : "Reste à répartir"; $("#smRemainCell").dataset.state = st;
+  $("#smBar").innerHTML = barHtml(t);
+  if (banks.length) $("#smBanks").innerHTML = bankList().map(b => '<span><i class="dot" style="background:' + b.color + '"></i>' + esc(b.name) + ' <b>' + money(t.bank[b.id]) + '</b></span>').join("") +
+    (t.bank.none > 0 ? '<span><i class="dot" style="background:var(--line)"></i>Aucune banque <b>' + money(t.bank.none) + '</b></span>' : '');
+  GROUPS.forEach(g => { const el = mainEl.querySelector('[data-smg="' + g.id + '"]'); if (el) el.textContent = money(t.by[g.id]); });
 }
 const simTouch = x => { x.updatedAt = new Date().toISOString(); };
 mainEl.addEventListener("input", e => {
@@ -3625,14 +3651,12 @@ mainEl.addEventListener("input", e => {
   const x = simOpen && simOf(simOpen); if (!x) return;
   if (t.id === "smName") { x.name = t.value.slice(0, 40); simTouch(x); saveSims(); return; }
   if (t.id === "smInc") { sizeInput(t); x.income = Math.max(0, parse(t.value) || 0); simTouch(x); simStripUpdate(x); saveSims(); return; }
-  if (t.dataset.sme) { const en = (x.envelopes || []).find(y => y.id === t.dataset.eid); if (!en) return; if (t.dataset.sme === "name") en.name = t.value.slice(0, 60); else en.amount = Math.max(0, Math.round((parse(t.value) || 0) * 100) / 100); simTouch(x); simStripUpdate(x); saveSims(); }
 });
 mainEl.addEventListener("change", e => {
   if (page !== "simulations") return;
   const t = e.target;
   if (t.id === "smNewBase" && simNew) { simNew.base = t.value; return; }
   if (t.id === "smTo") { simTo = t.value; render(); return; }
-  if (t.dataset.sme === "amount") renderKeepFocus();
 });
 mainEl.addEventListener("click", e => {
   const b = e.target.closest("[data-sim]"); if (!b || page !== "simulations") return;
@@ -3648,8 +3672,8 @@ mainEl.addEventListener("click", e => {
   if (!x) return;
   if (a === "back") { if (simSaveT) saveSims(true); simOpen = null; simDel = false; render(); toTop(); return; }
   if (a === "tab") { simTab = b.dataset.v; simDel = false; render(); toTop(); return; }
-  if (a === "eadd") { const id = uid(); x.envelopes = (x.envelopes || []).concat([{ id, name: "", group: b.dataset.group, amount: 0, bank: "" }]); simTouch(x); saveSims(); render(); setTimeout(() => { const i = document.getElementById("smN-" + id); if (i) i.focus(); }, 50); return; }
-  if (a === "edel") { x.envelopes = (x.envelopes || []).filter(y => y.id !== b.dataset.eid); simTouch(x); saveSims(); renderKeepFocus(); return; }
+  if (a === "eadd") { openSimSheet(x, { id: uid(), name: "", group: b.dataset.group, amount: 0, bank: "" }, true); return; }
+  if (a === "eopen") { const en = (x.envelopes || []).find(y => String(y.id) === b.dataset.id); if (en) openSimSheet(x, Object.assign({}, en), false); return; }
   if (a === "dup") { const at = new Date().toISOString(), c = JSON.parse(JSON.stringify(x)); c.id = uid(); c.name = (x.name || "Simulation") + " (copie)"; c.createdAt = at; c.updatedAt = at; sims = sims.concat([c]); simOpen = c.id; simTab = "budget"; saveSims(true); render(); toTop(); setSync("Simulation dupliquée"); return; }
   if (a === "del") { simDel = true; render(); return; }
   if (a === "delno") { simDel = false; render(); return; }
